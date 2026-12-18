@@ -120,6 +120,61 @@
       flex-wrap: wrap;
     }
 
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--success-text);
+      background: var(--success-bg);
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .sync-pill.syncing {
+      color: var(--gold-text);
+      background: var(--gold-soft);
+    }
+
+    .sync-pill.offline {
+      color: var(--text-secondary);
+      background: #E7ECF2;
+    }
+
+    .scan-banner {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border-radius: var(--radius-md);
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      color: var(--gold-text);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .scan-banner.show {
+      display: flex;
+    }
+
+    .scan-spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(133, 77, 14, 0.25);
+      border-top-color: var(--gold-text);
+      border-radius: 50%;
+      animation: spin 700ms linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
     /* Buttons */
     .btn {
       display: inline-flex;
@@ -1211,7 +1266,10 @@
         </svg>
       </div>
       <div class="brand-text">
-        <h1>ออกใบเสร็จ / ใบกำกับภาษีอย่างย่อ (A5)</h1>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <h1>ออกใบเสร็จ / ใบกำกับภาษีอย่างย่อ (A5)</h1>
+          <span class="sync-pill syncing" id="syncBadge" title="สถานะการเชื่อมต่อข้อมูลทุกเครื่อง">กำลังซิงค์...</span>
+        </div>
         <p id="topbarShopName">บริษัท ห้างทองโชคอำนวย (เจ้นุช) จำกัด (สำนักงานใหญ่)</p>
       </div>
     </div>
@@ -1297,7 +1355,16 @@
             <span class="step-badge">2</span>
             ข้อมูลผู้ซื้อ
           </h2>
-          <span class="helper-inline">พิมพ์ชื่อลูกค้าเดิมเพื่อดึงข้อมูล</span>
+          <button type="button" class="btn btn-gold btn-sm" id="btnScanId">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            สแกนบัตรประชาชน
+          </button>
+          <input type="file" id="inIdCardFile" accept="image/*" capture="environment" style="display:none;">
+        </div>
+
+        <div class="scan-banner" id="scanBanner" role="status" aria-live="polite">
+          <span class="scan-spinner" aria-hidden="true"></span>
+          <span id="scanBannerText">กำลังอ่านข้อมูลจากบัตรประชาชน กรุณารอสักครู่...</span>
         </div>
 
         <div class="form-grid">
@@ -1380,10 +1447,16 @@
       <!-- Bottom Action Bar -->
       <div class="editor-footer">
         <button type="button" class="btn btn-sm" id="btnNewInvoice">ล้างฟอร์ม (ใบใหม่)</button>
-        <button type="button" class="btn btn-primary" id="btnPrintBottom">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-          บันทึกและพิมพ์ (A5)
-        </button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-gold" id="btnSaveOnly">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            บันทึกเก็บไว้
+          </button>
+          <button type="button" class="btn btn-primary" id="btnPrintBottom">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            บันทึกและพิมพ์ (A5)
+          </button>
+        </div>
       </div>
     </section>
 
@@ -1592,7 +1665,10 @@
       <div class="dialog-body">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
           <input type="text" id="historySearch" class="input" style="max-width:300px;" placeholder="ค้นหาเลขที่บิล, ชื่อผู้ซื้อ, เลขบัตร...">
-          <button type="button" class="btn btn-gold btn-sm" id="btnExportCsv">ส่งออกเป็นไฟล์ Excel (.csv)</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" id="btnRefreshHistory">ดึงข้อมูลล่าสุด</button>
+            <button type="button" class="btn btn-gold btn-sm" id="btnExportCsv">ส่งออกเป็นไฟล์ Excel (.csv)</button>
+          </div>
         </div>
 
         <table class="data-table">
@@ -1659,6 +1735,9 @@
       /* =========================================
          1. DEFAULT DATA & STORAGE KEYS
          ========================================= */
+      const API_BASE = 'https://gold-invoice-api.xthip168.workers.dev';
+      let currentEditingId = null;
+
       const STORAGE_KEYS = {
         catalog: 'gold_inv_catalog_v1',
         history: 'gold_inv_history_v1',
@@ -2354,12 +2433,80 @@
         return String(next).padStart(width, '0');
       }
 
-      function saveCurrentToHistory() {
+      function setSyncStatus(state, text) {
+        const el = document.getElementById('syncBadge');
+        if (!el) return;
+        el.className = 'sync-pill' + (state === 'syncing' ? ' syncing' : state === 'offline' ? ' offline' : '');
+        el.textContent = text;
+      }
+
+      async function syncFromCloud(showNotice) {
+        setSyncStatus('syncing', 'กำลังซิงค์...');
+        try {
+          const resp = await fetch(`${API_BASE}/api/sync`, { cache: 'no-store' });
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const data = await resp.json();
+          if (!data.ok) throw new Error(data.error || 'Sync error');
+
+          if (Array.isArray(data.invoices)) {
+            history = data.invoices;
+            saveJson(STORAGE_KEYS.history, history);
+            updateHistoryCount();
+          }
+          if (Array.isArray(data.customers) && data.customers.length > 0) {
+            customers = data.customers;
+            saveJson(STORAGE_KEYS.customers, customers);
+          }
+          if (Array.isArray(data.catalog) && data.catalog.length > 0) {
+            catalog = data.catalog;
+            saveJson(STORAGE_KEYS.catalog, catalog);
+            renderItemEditors();
+          }
+          if (data.settings && typeof data.settings === 'object') {
+            settings = Object.assign({}, DEFAULT_SETTINGS, data.settings);
+            saveJson(STORAGE_KEYS.settings, settings);
+          }
+          if (data.assocSell && Number(data.assocSell) > 0) {
+            const sellEl = document.getElementById('inAssocSell');
+            if (sellEl && (!sellEl.dataset.userEdited)) {
+              sellEl.value = String(data.assocSell);
+            }
+          }
+
+          renderPreview();
+          if (document.getElementById('dlgHistory').open) {
+            renderHistoryTable(document.getElementById('historySearch').value);
+          }
+          setSyncStatus('ok', 'เชื่อมทุกเครื่องแล้ว');
+          if (showNotice) showToast(`ดึงข้อมูลล่าสุดแล้ว (${history.length} ใบ)`);
+        } catch (err) {
+          setSyncStatus('offline', 'ออฟไลน์ (เก็บในเครื่อง)');
+          if (showNotice) showToast('ไม่สามารถเชื่อมต่อคลาวด์ได้ ใช้ข้อมูลในเครื่องชั่วคราว');
+        }
+      }
+
+      async function pushStateToCloud(payload) {
+        try {
+          await fetch(`${API_BASE}/api/state`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          setSyncStatus('ok', 'เชื่อมทุกเครื่องแล้ว');
+        } catch (e) {
+          setSyncStatus('offline', 'ออฟไลน์ (เก็บในเครื่อง)');
+        }
+      }
+
+      function saveCurrentToHistory(notifyCloud) {
         const calc = calculateInvoice();
         const dateInfo = getSelectedDateInfo();
         const cust = getCustomerFullData();
+        const recId = currentEditingId || Date.now();
+        currentEditingId = recId;
+
         const record = {
-          id: Date.now(),
+          id: recId,
           docPrefix: dateInfo.docPrefix,
           docNo: dateInfo.docNo,
           dateIso: dateInfo.isoDate,
@@ -2385,8 +2532,8 @@
           grandTotal: calc.grandTotal
         };
 
-        // Replace if same docNo + dateIso exists, else prepend
-        const existingIdx = history.findIndex(h => h.docNo === record.docNo && h.dateIso === record.dateIso);
+        // Update existing record by id, else prepend
+        const existingIdx = history.findIndex(h => String(h.id) === String(record.id));
         if (existingIdx >= 0) {
           history[existingIdx] = record;
         } else {
@@ -2395,7 +2542,7 @@
         saveJson(STORAGE_KEYS.history, history);
         updateHistoryCount();
 
-        // Remember customer
+        // Remember customer locally
         if (record.custName) {
           const cIdx = customers.findIndex(c =>
             (record.custId && c.custId === record.custId) || c.custName === record.custName
@@ -2412,6 +2559,28 @@
           else customers.unshift(custObj);
           saveJson(STORAGE_KEYS.customers, customers.slice(0, 300));
         }
+
+        // Sync to Cloudflare D1 so all devices can view & reprint
+        setSyncStatus('syncing', 'กำลังบันทึก...');
+        fetch(`${API_BASE}/api/invoices`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(record)
+        })
+          .then(r => r.json())
+          .then(res => {
+            if (res && res.ok) {
+              setSyncStatus('ok', 'เชื่อมทุกเครื่องแล้ว');
+              if (notifyCloud) showToast('บันทึกขึ้นระบบกลางแล้ว — เครื่องอื่นกดดูและพิมพ์ได้ทันที');
+            } else {
+              setSyncStatus('offline', 'ออฟไลน์ (เก็บในเครื่อง)');
+              if (notifyCloud) showToast('บันทึกไว้ในเครื่องนี้แล้ว (รอเชื่อมต่อเน็ต)');
+            }
+          })
+          .catch(() => {
+            setSyncStatus('offline', 'ออฟไลน์ (เก็บในเครื่อง)');
+            if (notifyCloud) showToast('บันทึกไว้ในเครื่องนี้แล้ว (ออฟไลน์)');
+          });
       }
 
       function updateHistoryCount() {
@@ -2518,6 +2687,7 @@
       }
 
       function startNewInvoice() {
+        currentEditingId = null;
         setDateToday();
         document.getElementById('inCustPrefix').value = 'นาง';
         document.getElementById('inCustName').value = '';
@@ -2533,6 +2703,84 @@
         document.getElementById('inCustName').focus();
         const dateInfo = getSelectedDateInfo();
         showToast(`ล้างฟอร์มพร้อมออกใบใหม่ (${dateInfo.docPrefix} ${dateInfo.docNo})`);
+      }
+
+      /* =========================================
+         8.5 THAI NATIONAL ID CARD CAMERA SCANNER
+         ========================================= */
+      function compressImageFile(file, maxSide = 1400, quality = 0.85) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('ไม่สามารถอ่านไฟล์รูปได้'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('ไฟล์รูปไม่ถูกต้อง'));
+            img.onload = () => {
+              let w = img.width;
+              let h = img.height;
+              if (w > maxSide || h > maxSide) {
+                if (w >= h) {
+                  h = Math.round((h * maxSide) / w);
+                  w = maxSide;
+                } else {
+                  w = Math.round((w * maxSide) / h);
+                  h = maxSide;
+                }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function handleIdCardScan(file) {
+        if (!file) return;
+        const btn = document.getElementById('btnScanId');
+        const banner = document.getElementById('scanBanner');
+        const bannerText = document.getElementById('scanBannerText');
+
+        btn.disabled = true;
+        bannerText.textContent = 'กำลังอ่านข้อมูลจากบัตรประชาชน กรุณารอสักครู่...';
+        banner.classList.add('show');
+
+        try {
+          const dataUrl = await compressImageFile(file, 1400, 0.85);
+          const resp = await fetch(`${API_BASE}/api/scan-id`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ image: dataUrl })
+          });
+          const res = await resp.json();
+          if (!resp.ok || !res.ok || !res.data) {
+            throw new Error(res.error || 'ไม่สามารถอ่านข้อมูลจากบัตรได้');
+          }
+
+          const d = res.data;
+          if (d.prefix) document.getElementById('inCustPrefix').value = d.prefix;
+          if (d.nameOnly) document.getElementById('inCustName').value = d.nameOnly;
+          if (d.custId) document.getElementById('inCustId').value = d.custId;
+          if (d.addrNo) document.getElementById('inAddrNo').value = d.addrNo;
+          if (d.addrMoo !== undefined) document.getElementById('inAddrMoo').value = d.addrMoo;
+          if (d.addrTambon) document.getElementById('inAddrTambon').value = d.addrTambon;
+          if (d.addrAmphoe) document.getElementById('inAddrAmphoe').value = d.addrAmphoe;
+          if (d.addrProvince) document.getElementById('inAddrProvince').value = d.addrProvince;
+
+          renderPreview();
+          showToast('สแกนบัตรประชาชนสำเร็จ — ตรวจสอบข้อมูลแล้วเลือกทองต่อได้เลย');
+        } catch (err) {
+          showToast(err.message || 'สแกนบัตรไม่สำเร็จ กรุณาถ่ายให้ชัดแล้วลองใหม่');
+        } finally {
+          btn.disabled = false;
+          banner.classList.remove('show');
+          document.getElementById('inIdCardFile').value = '';
+        }
       }
 
       const ORIGINAL_TITLE = document.title;
@@ -2556,13 +2804,31 @@
          9. EVENT LISTENERS
          ========================================= */
       // Top-level form inputs
+      let assocSyncTimer = null;
       ['inAssocSell', 'inCustName', 'inCustId', 'inAddrNo', 'inAddrMoo', 'inAddrTambon', 'inAddrAmphoe', 'inAddrProvince'].forEach(id => {
         document.getElementById(id).addEventListener('input', (e) => {
           if (id === 'inAddrMoo') {
             e.target.value = e.target.value.replace(/\D/g, '');
           }
+          if (id === 'inAssocSell') {
+            e.target.dataset.userEdited = '1';
+            clearTimeout(assocSyncTimer);
+            const val = parseFloat(e.target.value) || 0;
+            if (val > 0) {
+              assocSyncTimer = setTimeout(() => pushStateToCloud({ assocSell: val }), 900);
+            }
+          }
           renderPreview();
         });
+      });
+
+      // Scan Thai ID button
+      document.getElementById('btnScanId').addEventListener('click', () => {
+        document.getElementById('inIdCardFile').click();
+      });
+      document.getElementById('inIdCardFile').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) handleIdCardScan(file);
       });
 
       document.getElementById('inCustPrefix').addEventListener('change', renderPreview);
@@ -2685,7 +2951,10 @@
 
       document.getElementById('btnPrintTop').addEventListener('click', handlePrint);
       document.getElementById('btnPrintBottom').addEventListener('click', handlePrint);
+      document.getElementById('btnSaveOnly').addEventListener('click', () => saveCurrentToHistory(true));
       document.getElementById('btnNewInvoice').addEventListener('click', startNewInvoice);
+      document.getElementById('syncBadge').addEventListener('click', () => syncFromCloud(true));
+      document.getElementById('syncBadge').style.cursor = 'pointer';
 
       // Dialog open/close helpers
       document.querySelectorAll('[data-close]').forEach(btn => {
@@ -2722,6 +2991,7 @@
         if (existing >= 0) catalog[existing] = obj;
         else catalog.unshift(obj);
         saveJson(STORAGE_KEYS.catalog, catalog);
+        pushStateToCloud({ catalog });
         document.getElementById('newCode').value = '';
         document.getElementById('newName').value = '';
         document.getElementById('newWeight').value = '';
@@ -2756,6 +3026,7 @@
           const idx = parseInt(delBtn.dataset.delCode, 10);
           catalog.splice(idx, 1);
           saveJson(STORAGE_KEYS.catalog, catalog);
+          pushStateToCloud({ catalog });
           renderCatalogTable();
           renderItemEditors();
         }
@@ -2764,6 +3035,7 @@
       document.getElementById('btnResetCatalog').addEventListener('click', () => {
         catalog = DEFAULT_CATALOG.map(x => Object.assign({}, x));
         saveJson(STORAGE_KEYS.catalog, catalog);
+        pushStateToCloud({ catalog });
         renderCatalogTable();
         renderItemEditors();
         showToast('คืนค่ารหัสทองมาตรฐานเริ่มต้นแล้ว');
@@ -2775,6 +3047,11 @@
         renderHistoryTable('');
         document.getElementById('historySearch').value = '';
         dlgHistory.showModal();
+        syncFromCloud(false);
+      });
+
+      document.getElementById('btnRefreshHistory').addEventListener('click', () => {
+        syncFromCloud(true);
       });
 
       document.getElementById('historySearch').addEventListener('input', (e) => {
@@ -2789,6 +3066,7 @@
           const id = parseInt(loadBtn.dataset.loadHist, 10);
           const rec = history.find(h => h.id === id);
           if (rec) {
+            currentEditingId = rec.id;
             setDateFromIso(rec.dateIso);
             document.getElementById('inAssocSell').value = rec.assocSell || 0;
             parseAndFillCustomer(rec);
@@ -2796,17 +3074,18 @@
             renderItemEditors();
             renderPreview();
             dlgHistory.close();
-            showToast(`โหลดใบกำกับเลขที่ ${rec.docNo} แล้ว`);
+            showToast(`โหลดใบกำกับเลขที่ ${rec.docNo} แล้ว — กดพิมพ์ได้เลย`);
           }
           return;
         }
         const delBtn = e.target.closest('[data-del-hist]');
         if (delBtn) {
-          const id = parseInt(delBtn.dataset.delHist, 10);
-          history = history.filter(h => h.id !== id);
+          const id = delBtn.dataset.delHist;
+          history = history.filter(h => String(h.id) !== String(id));
           saveJson(STORAGE_KEYS.history, history);
           updateHistoryCount();
           renderHistoryTable(document.getElementById('historySearch').value);
+          fetch(`${API_BASE}/api/invoices/${encodeURIComponent(id)}`, { method: 'DELETE' }).catch(() => {});
         }
       });
 
@@ -2826,6 +3105,7 @@
         settings.shopPhone = document.getElementById('setShopPhone').value.trim() || DEFAULT_SETTINGS.shopPhone;
         settings.shopTaxId = document.getElementById('setShopTaxId').value.trim() || DEFAULT_SETTINGS.shopTaxId;
         saveJson(STORAGE_KEYS.settings, settings);
+        pushStateToCloud({ settings });
         renderPreview();
         dlgSettings.close();
         showToast('บันทึกข้อมูลร้านเรียบร้อยแล้ว');
@@ -2864,6 +3144,7 @@
         renderItemEditors();
         renderPreview();
         fitPaperToScreen();
+        syncFromCloud(false);
       }
 
       init();
