@@ -1325,10 +1325,11 @@
 
           <div class="field span-2">
             <label for="inAssocSell">
-              ราคาขายสมาคม (บาท)
-              <span class="field-hint">ระบบจำค่านี้ไว้ให้ตลอดวัน</span>
+              <span>ราคาขายสมาคม (บาท)</span>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnFetchGoldPrice" style="height:24px; padding:0 8px; font-size:12px; color:var(--accent);">ดึงราคาสมาคมล่าสุด</button>
             </label>
-            <input type="number" id="inAssocSell" class="input input-number" step="50" min="0" value="58800" placeholder="เช่น 58800">
+            <input type="number" id="inAssocSell" class="input input-number" step="50" min="0" value="59450" placeholder="เช่น 59450">
+            <span class="field-hint" id="assocPriceMeta">กำลังดึงราคาประกาศสมาคมค้าทองคำ... (พิมพ์แก้ไขเองได้ตลอด)</span>
           </div>
         </div>
 
@@ -2433,6 +2434,43 @@
         return String(next).padStart(width, '0');
       }
 
+      async function fetchLiveGoldPrice(forceOverride) {
+        const metaEl = document.getElementById('assocPriceMeta');
+        const btnEl = document.getElementById('btnFetchGoldPrice');
+        const sellEl = document.getElementById('inAssocSell');
+        if (btnEl) btnEl.disabled = true;
+        if (forceOverride && metaEl) metaEl.textContent = 'กำลังอัปเดตราคาสมาคมล่าสุด...';
+
+        try {
+          const resp = await fetch(`${API_BASE}/api/gold-price`, { cache: 'no-store' });
+          const data = await resp.json();
+          if (!resp.ok || !data.ok || !data.barSell) {
+            throw new Error(data.error || 'ดึงราคาไม่สำเร็จ');
+          }
+          if (forceOverride || !sellEl.dataset.userEdited) {
+            sellEl.value = String(data.barSell);
+            if (forceOverride) delete sellEl.dataset.userEdited;
+            renderPreview();
+          }
+          const timeText = [data.updateDate, data.updateTime].filter(Boolean).join(' ');
+          if (metaEl) {
+            metaEl.textContent = `ราคาสมาคมค้าทองคำ ${timeText ? '(' + timeText + ')' : ''} · พิมพ์แก้ไขเองได้ตลอด`;
+          }
+          if (forceOverride) {
+            showToast(`อัปเดตราคาขายสมาคมเป็น ${formatMoney(data.barSell)} บาทแล้ว`);
+          }
+        } catch (err) {
+          if (metaEl) {
+            metaEl.textContent = 'ดึงราคาสมาคมอัตโนมัติไม่สำเร็จ — สามารถพิมพ์ราคาเองได้เลย';
+          }
+          if (forceOverride) {
+            showToast('ดึงราคาสมาคมไม่สำเร็จ กรุณาพิมพ์ราคาเอง');
+          }
+        } finally {
+          if (btnEl) btnEl.disabled = false;
+        }
+      }
+
       function setSyncStatus(state, text) {
         const el = document.getElementById('syncBadge');
         if (!el) return;
@@ -2822,6 +2860,10 @@
         });
       });
 
+      document.getElementById('btnFetchGoldPrice').addEventListener('click', () => {
+        fetchLiveGoldPrice(true);
+      });
+
       // Scan Thai ID button
       document.getElementById('btnScanId').addEventListener('click', () => {
         document.getElementById('inIdCardFile').click();
@@ -3145,6 +3187,9 @@
         renderPreview();
         fitPaperToScreen();
         syncFromCloud(false);
+        fetchLiveGoldPrice(false);
+        // Auto-refresh gold association price every 5 minutes (respects manual edits)
+        setInterval(() => fetchLiveGoldPrice(false), 5 * 60 * 1000);
       }
 
       init();
