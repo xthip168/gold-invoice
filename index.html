@@ -1,0 +1,2873 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#9A2B1F">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="ใบกำกับทอง">
+  <title>ระบบออกใบเสร็จรับเงิน / ใบกำกับภาษีอย่างย่อ (A5) — ห้างทองโชคอำนวย</title>
+  <link rel="icon" href="gold-invoice.ico" type="image/x-icon">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    :root {
+      --bg-canvas: #EDF0F4;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F7F9FB;
+      --bg-input: #FFFFFF;
+      --border-default: #D8DFE8;
+      --border-strong: #B8C4D4;
+      --text-primary: #141923;
+      --text-secondary: #4B5565;
+      --text-muted: #647084;
+      --accent: #9A2B1F;
+      --accent-hover: #7D2117;
+      --accent-soft: #FDF2F0;
+      --accent-border: #E8C0BA;
+      --gold-soft: #FEF6E4;
+      --gold-text: #854D0E;
+      --gold-border: #E5C785;
+      --success-bg: #ECFDF5;
+      --success-text: #065F46;
+      --warning-bg: #FFFBEB;
+      --warning-text: #92400E;
+      --danger-text: #B91C1C;
+      --danger-bg: #FEF2F2;
+      --shadow-paper: 0 6px 20px rgba(15, 23, 42, 0.10), 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-popover: 0 10px 24px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.08);
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --font-ui: 'Leelawadee UI', 'Segoe UI', 'Tahoma', system-ui, -apple-system, sans-serif;
+      --font-doc: 'Tahoma', 'Leelawadee UI', 'Cordia New', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    ::selection {
+      background: #F5D0C5;
+      color: var(--text-primary);
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-ui);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-primary);
+      background: var(--bg-canvas);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-default);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .brand-text p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-default);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-gold {
+      background: var(--gold-soft);
+      border-color: var(--gold-border);
+      color: var(--gold-text);
+    }
+
+    .btn-gold:hover:not(:disabled) {
+      background: #FDEBC3;
+      border-color: #DFBD72;
+    }
+
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--text-secondary);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: #ECE7DF;
+      color: var(--text-primary);
+    }
+
+    .btn-danger-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--danger-text);
+    }
+
+    .btn-danger-ghost:hover:not(:disabled) {
+      background: var(--danger-bg);
+    }
+
+    .btn-sm {
+      height: 32px;
+      padding: 0 10px;
+      font-size: 12.5px;
+    }
+
+    .btn-icon {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+    }
+
+    /* Main Workspace Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(420px, 560px) minmax(0, 1fr);
+      gap: 24px;
+      padding: 20px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+      align-items: start;
+    }
+
+    /* Left Form Panel */
+    .editor-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      overflow: visible;
+    }
+
+    .section-block {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border-default);
+    }
+
+    .section-block:last-child {
+      border-bottom: none;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-badge {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .helper-inline {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Form Grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr 1.2fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      position: relative;
+    }
+
+    .field.span-2 {
+      grid-column: span 2;
+    }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .field-hint {
+      font-size: 11.5px;
+      font-weight: 400;
+      color: var(--text-secondary);
+    }
+
+    .input,
+    .select {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14px;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .input::placeholder {
+      color: #78716C;
+    }
+
+    .input:focus,
+    .select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(154, 43, 31, 0.14);
+    }
+
+    .input-number {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    .input-group {
+      display: flex;
+      align-items: stretch;
+    }
+
+    .input-prefix {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-right: none;
+      border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .input-group .input {
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
+
+    .date-thai-row {
+      display: grid;
+      grid-template-columns: 116px 1fr 118px;
+      gap: 8px;
+    }
+
+    .name-row {
+      display: grid;
+      grid-template-columns: 118px 1fr;
+      gap: 8px;
+    }
+
+    .addr-grid-top {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .addr-grid-bottom {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .calc-strip-3 {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .calc-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .calc-item span {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .calc-item strong {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Gold Item Rows */
+    .item-row {
+      padding: 12px;
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      margin-bottom: 10px;
+    }
+
+    .item-row-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .item-row-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .item-fields {
+      display: grid;
+      grid-template-columns: 100px 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .item-numbers {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 10px;
+    }
+
+    .code-badge-status {
+      font-size: 12px;
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 18px;
+    }
+
+    .status-ok {
+      color: var(--success-text);
+      font-weight: 600;
+    }
+
+    .status-warn {
+      color: var(--warning-text);
+      font-weight: 600;
+    }
+
+    /* Searchable Gold Picker Popover */
+    .picker-wrap {
+      position: relative;
+    }
+
+    .picker-dropdown {
+      position: fixed;
+      z-index: 100;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-popover);
+      max-height: 290px;
+      overflow-y: auto;
+      display: none;
+    }
+
+    .picker-dropdown.open {
+      display: block;
+    }
+
+    .picker-group-label {
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-default);
+      position: sticky;
+      top: 0;
+    }
+
+    .picker-option {
+      width: 100%;
+      text-align: left;
+      padding: 9px 12px;
+      border: none;
+      border-bottom: 1px solid #F1ECE4;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13.5px;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 54px 1fr auto;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .picker-option:hover,
+    .picker-option:focus-visible {
+      background: var(--gold-soft);
+      outline: none;
+    }
+
+    .picker-code {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+
+    .picker-weight {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Customer Suggestions */
+    .suggest-list {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-popover);
+      max-height: 200px;
+      overflow-y: auto;
+      display: none;
+    }
+
+    .suggest-list.open {
+      display: block;
+    }
+
+    .suggest-item {
+      width: 100%;
+      text-align: left;
+      padding: 8px 12px;
+      border: none;
+      border-bottom: 1px solid #F1ECE4;
+      background: var(--bg-surface);
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .suggest-item:hover {
+      background: var(--gold-soft);
+    }
+
+    .suggest-item strong {
+      font-size: 13.5px;
+      color: var(--text-primary);
+    }
+
+    .suggest-item span {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Warning banner */
+    .alert-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      display: none;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .alert-box.show {
+      display: flex;
+    }
+
+    .alert-warning {
+      background: var(--warning-bg);
+      border: 1px solid var(--gold-border);
+      color: var(--warning-text);
+    }
+
+    /* Form Footer Actions */
+    .editor-footer {
+      padding: 16px 20px;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border-default);
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Right Preview Column */
+    .preview-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 76px;
+    }
+
+    .preview-toolbar {
+      width: 100%;
+      max-width: 148mm;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .paper-stage {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+      padding: 4px 4px 20px;
+    }
+
+    .paper-scaler {
+      transform-origin: top center;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* =========================================
+       A5 INVOICE SHEET (Exact Match to Excel)
+       148mm x 210mm Portrait
+       ========================================= */
+    .invoice-paper {
+      width: 148mm;
+      min-height: 210mm;
+      background: #FFFFFF;
+      color: #000000;
+      box-shadow: var(--shadow-paper);
+      border: 1px solid #D6D0C4;
+      padding: 10mm 8mm 8mm 8mm;
+      font-family: var(--font-doc);
+      font-size: 10.5pt;
+      line-height: 1.32;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .inv-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .inv-table td,
+    .inv-table th {
+      padding: 2px 4px;
+      vertical-align: middle;
+      color: #000000;
+    }
+
+    .inv-title {
+      font-size: 13.5pt;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      text-align: center;
+    }
+
+    .inv-docno {
+      font-size: 11.5pt;
+      font-weight: 700;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .inv-company {
+      font-size: 11.5pt;
+      font-weight: 700;
+      text-align: center;
+      padding-top: 4px !important;
+    }
+
+    .inv-address {
+      font-size: 9.8pt;
+      text-align: center;
+    }
+
+    .inv-meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+      font-size: 9.2pt;
+    }
+
+    .inv-meta-table td {
+      padding: 2px 3px;
+      vertical-align: baseline;
+    }
+
+    .inv-items-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+      table-layout: fixed;
+      font-size: 10pt;
+    }
+
+    .inv-items-table th {
+      border: 1px solid #000000;
+      font-weight: 400;
+      text-align: center;
+      padding: 4px 3px;
+      line-height: 1.25;
+    }
+
+    .inv-items-table td {
+      border: 1px solid #000000;
+      padding: 4px 5px;
+      height: 24px;
+      vertical-align: middle;
+    }
+
+    .inv-items-table td.col-idx {
+      text-align: center;
+    }
+
+    .inv-items-table td.col-code {
+      text-align: center;
+      border-right: none;
+      font-size: 9pt;
+    }
+
+    .inv-items-table td.col-desc {
+      border-left: none;
+      text-align: left;
+    }
+
+    .inv-items-table td.col-num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .inv-summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 9.2pt;
+    }
+
+    .inv-summary-table td {
+      padding: 4px 5px;
+      vertical-align: middle;
+    }
+
+    .inv-summary-label {
+      padding-left: 6px !important;
+      white-space: nowrap;
+    }
+
+    .inv-box-cell {
+      border: 1px solid #000000;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .inv-total-cell {
+      border: 1px solid #000000;
+      border-bottom: 2.5px double #000000;
+      text-align: right;
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .inv-bahttext {
+      font-size: 9.2pt;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .inv-vat-note {
+      font-size: 10pt;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .inv-sign {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 10pt;
+    }
+
+    /* Dialogs (Gold Guide / History / Settings) */
+    dialog {
+      padding: 0;
+      border: none;
+      border-radius: var(--radius-lg);
+      box-shadow: 0 16px 32px rgba(15, 23, 42, 0.18);
+      width: min(760px, calc(100vw - 32px));
+      max-height: calc(100vh - 48px);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      overflow: hidden;
+    }
+
+    dialog::backdrop {
+      background: rgba(28, 25, 23, 0.45);
+    }
+
+    .dialog-shell {
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100vh - 48px);
+    }
+
+    .dialog-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-default);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .dialog-head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .dialog-body {
+      padding: 16px 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .dialog-foot {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border-default);
+      background: var(--bg-subtle);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    .data-table th {
+      text-align: left;
+      padding: 8px 10px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-default);
+      font-weight: 700;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+    }
+
+    .data-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #EFECE6;
+      vertical-align: middle;
+    }
+
+    .data-table tr:hover td {
+      background: #FAF8F4;
+    }
+
+    .add-code-bar {
+      display: grid;
+      grid-template-columns: 90px 1fr 110px auto;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 200;
+      background: #1C1917;
+      color: #FFFFFF;
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-popover);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 1120px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 14px;
+        gap: 18px;
+      }
+      .preview-column {
+        position: static;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 12px 14px;
+        gap: 10px;
+        position: static;
+      }
+
+      .brand-text h1 {
+        font-size: 15px;
+      }
+
+      .topbar-actions {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      .topbar-actions .btn {
+        height: 36px;
+        padding: 0 8px;
+        font-size: 12.5px;
+      }
+
+      .topbar-actions .btn-primary {
+        grid-column: 1 / -1;
+        height: 42px;
+        font-size: 14px;
+      }
+
+      .workspace {
+        padding: 10px;
+        gap: 14px;
+      }
+
+      .section-block {
+        padding: 14px;
+      }
+
+      .input,
+      .select {
+        font-size: 16px;
+        height: 42px;
+      }
+
+      .date-thai-row {
+        grid-template-columns: 94px 1fr 104px;
+        gap: 6px;
+      }
+
+      .date-thai-row .select {
+        padding: 0 8px;
+        font-size: 14.5px;
+      }
+
+      .calc-strip-3 {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .calc-item {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .name-row {
+        grid-template-columns: 104px 1fr;
+      }
+
+      .addr-grid-top,
+      .addr-grid-bottom {
+        grid-template-columns: 1fr;
+      }
+
+      .form-grid,
+      .form-grid-3,
+      .item-fields,
+      .item-numbers,
+      .add-code-bar {
+        grid-template-columns: 1fr;
+      }
+
+      .field.span-2 {
+        grid-column: span 1;
+      }
+
+      .preview-toolbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        font-size: 12px;
+      }
+
+      .editor-footer {
+        flex-direction: column-reverse;
+        align-items: stretch;
+      }
+
+      .editor-footer .btn {
+        width: 100%;
+        height: 42px;
+      }
+    }
+
+    /* =========================================
+       PRINT RULES (Exact A5 Portrait - No Overflow, No Browser Header)
+       ========================================= */
+    @page {
+      size: A5 portrait;
+      margin: 0mm;
+      @top-left { content: none; }
+      @top-center { content: none; }
+      @top-right { content: none; }
+      @bottom-left { content: none; }
+      @bottom-center { content: none; }
+      @bottom-right { content: none; }
+    }
+
+    @media print {
+      html, body {
+        width: 148mm;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+      }
+
+      .topbar,
+      .editor-panel,
+      .preview-toolbar,
+      .picker-dropdown,
+      .toast,
+      dialog {
+        display: none !important;
+      }
+
+      .workspace {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: none !important;
+      }
+
+      .preview-column,
+      .paper-stage,
+      .paper-scaler {
+        display: block !important;
+        position: static !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+        transform: none !important;
+        height: auto !important;
+      }
+
+      .invoice-paper {
+        width: 100% !important;
+        max-width: 148mm !important;
+        min-height: 0 !important;
+        height: auto !important;
+        border: none !important;
+        box-shadow: none !important;
+        margin: 0 auto !important;
+        padding: 6mm 7mm 4mm 7mm !important;
+        font-size: 9.5pt !important;
+        line-height: 1.28 !important;
+        page-break-inside: avoid;
+        page-break-after: avoid;
+      }
+
+      .inv-items-table td {
+        height: 21px !important;
+        padding: 3px 5px !important;
+      }
+
+      .inv-summary-table td {
+        padding: 2.5px 5px !important;
+      }
+
+      .inv-sign {
+        margin-top: 12px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="40" height="40" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="gBg" x1="10" y1="10" x2="246" y2="246" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#B0261A"/>
+              <stop offset="100%" stop-color="#6C120E"/>
+            </linearGradient>
+            <linearGradient id="gRim" x1="10" y1="10" x2="246" y2="246" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FEF08A"/>
+              <stop offset="100%" stop-color="#CA8A04"/>
+            </linearGradient>
+            <linearGradient id="gBar" x1="80" y1="144" x2="228" y2="208" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FEF08A"/>
+              <stop offset="100%" stop-color="#D97706"/>
+            </linearGradient>
+            <linearGradient id="gTop" x1="96" y1="154" x2="212" y2="186" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFBC8"/>
+              <stop offset="100%" stop-color="#F59E0B"/>
+            </linearGradient>
+          </defs>
+          <rect x="10" y="10" width="236" height="236" rx="52" fill="url(#gBg)" stroke="url(#gRim)" stroke-width="10"/>
+          <rect x="48" y="38" width="124" height="154" rx="14" fill="#FDFBF7"/>
+          <rect x="66" y="58" width="88" height="14" rx="6" fill="#9A2B1F"/>
+          <rect x="66" y="86" width="88" height="9" rx="4" fill="#B4A898"/>
+          <rect x="66" y="106" width="68" height="9" rx="4" fill="#B4A898"/>
+          <rect x="66" y="126" width="52" height="9" rx="4" fill="#B4A898"/>
+          <polygon points="94,144 214,144 228,208 80,208" fill="url(#gBar)" stroke="#92400E" stroke-width="4.5" stroke-linejoin="round"/>
+          <polygon points="104,154 204,154 212,186 96,186" fill="url(#gTop)"/>
+          <polygon points="226,104 209,109 204,126 199,109 182,104 199,99 204,82 209,99" fill="#FEF9C3"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>ออกใบเสร็จ / ใบกำกับภาษีอย่างย่อ (A5)</h1>
+        <p id="topbarShopName">บริษัท ห้างทองโชคอำนวย (เจ้นุช) จำกัด (สำนักงานใหญ่)</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button type="button" class="btn btn-gold" id="btnOpenCatalog">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        คู่มือรหัสทอง
+      </button>
+      <button type="button" class="btn" id="btnOpenHistory">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        ประวัติ (<span id="historyCount" class="tabular">0</span>)
+      </button>
+      <button type="button" class="btn" id="btnOpenSettings" title="ตั้งค่าข้อมูลร้าน">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        ตั้งค่าร้าน
+      </button>
+      <button type="button" class="btn btn-primary" id="btnPrintTop">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        บันทึกและพิมพ์ (A5)
+      </button>
+    </div>
+  </header>
+
+  <!-- Main 2-Column Workspace -->
+  <main class="workspace">
+
+    <!-- LEFT: Simple Guided Input Form -->
+    <section class="editor-panel" aria-label="ฟอร์มกรอกข้อมูลใบกำกับภาษี">
+
+      <!-- Step 1: Thai Date & Association Gold Price -->
+      <div class="section-block">
+        <div class="section-header">
+          <h2 class="section-title">
+            <span class="step-badge">1</span>
+            วันที่ และราคาสมาคม
+          </h2>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnSetToday">ใช้วันนี้</button>
+        </div>
+
+        <div class="form-grid">
+          <div class="field span-2">
+            <label for="inDay">
+              วันที่ออกใบกำกับ
+              <span class="field-hint" id="thaiDateSummary">วันที่ 17 ธันวาคม 2569</span>
+            </label>
+            <div class="date-thai-row">
+              <select id="inDay" class="select tabular" aria-label="วันที่"></select>
+              <select id="inMonth" class="select" aria-label="เดือน"></select>
+              <select id="inYearBE" class="select tabular" aria-label="ปี พ.ศ."></select>
+            </div>
+          </div>
+
+          <div class="field span-2">
+            <label for="inAssocSell">
+              ราคาขายสมาคม (บาท)
+              <span class="field-hint">ระบบจำค่านี้ไว้ให้ตลอดวัน</span>
+            </label>
+            <input type="number" id="inAssocSell" class="input input-number" step="50" min="0" value="58800" placeholder="เช่น 58800">
+          </div>
+        </div>
+
+        <div class="calc-strip-3" aria-label="ค่าที่ระบบคำนวณอัตโนมัติ">
+          <div class="calc-item">
+            <span>เลขที่บิล (จากวันที่อัตโนมัติ)</span>
+            <strong id="outAutoDocNo">เลขที่1269/ 00017</strong>
+          </div>
+          <div class="calc-item">
+            <span>ราคารับซื้อสมาคม (-200)</span>
+            <strong id="outAssocBuy">58,600.00 บาท</strong>
+          </div>
+          <div class="calc-item">
+            <span>รับซื้อคืนรูปพรรณ / กรัม</span>
+            <strong id="outBuybackPerGram">3,796.00 บาท</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Customer Info -->
+      <div class="section-block">
+        <div class="section-header">
+          <h2 class="section-title">
+            <span class="step-badge">2</span>
+            ข้อมูลผู้ซื้อ
+          </h2>
+          <span class="helper-inline">พิมพ์ชื่อลูกค้าเดิมเพื่อดึงข้อมูล</span>
+        </div>
+
+        <div class="form-grid">
+          <div class="field span-2">
+            <label for="inCustName">นามผู้ซื้อ</label>
+            <div class="name-row">
+              <select id="inCustPrefix" class="select" aria-label="คำนำหน้าชื่อ">
+                <option value="นาง">นาง</option>
+                <option value="นางสาว">นางสาว</option>
+                <option value="นาย">นาย</option>
+                <option value="เด็กชาย">เด็กชาย</option>
+                <option value="เด็กหญิง">เด็กหญิง</option>
+                <option value="">ไม่ระบุ</option>
+              </select>
+              <input type="text" id="inCustName" class="input" autocomplete="off" placeholder="ชื่อ - นามสกุล เช่น อารีรัตน์ เส็งลา">
+            </div>
+            <div class="suggest-list" id="custSuggest" role="listbox" aria-label="รายชื่อลูกค้าที่เคยบันทึก"></div>
+          </div>
+
+          <div class="field span-2">
+            <label for="inCustId">
+              เลขที่บัตรประชาชน
+              <span class="field-hint" id="idCountHint">0 / 13 หลัก</span>
+            </label>
+            <input type="text" id="inCustId" class="input tabular" inputmode="numeric" maxlength="17" placeholder="กรอกเลขบัตรประชาชน 13 หลัก">
+          </div>
+
+          <div class="field span-2">
+            <label for="inAddrNo">ที่อยู่</label>
+            <div class="addr-grid-top">
+              <div class="input-group">
+                <span class="input-prefix">บ้านเลขที่</span>
+                <input type="text" id="inAddrNo" class="input tabular" placeholder="เช่น 259">
+              </div>
+              <div class="input-group">
+                <span class="input-prefix">หมู่ที่</span>
+                <input type="text" id="inAddrMoo" class="input tabular" inputmode="numeric" placeholder="กรอกเฉพาะเลข เช่น 9">
+              </div>
+            </div>
+            <div class="addr-grid-bottom">
+              <div class="input-group">
+                <span class="input-prefix">ต.</span>
+                <input type="text" id="inAddrTambon" class="input" placeholder="วังหินลาด">
+              </div>
+              <div class="input-group">
+                <span class="input-prefix">อ.</span>
+                <input type="text" id="inAddrAmphoe" class="input" placeholder="ชุมแพ">
+              </div>
+              <div class="input-group">
+                <span class="input-prefix">จ.</span>
+                <input type="text" id="inAddrProvince" class="input" placeholder="ขอนแก่น">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Gold Items -->
+      <div class="section-block">
+        <div class="section-header">
+          <h2 class="section-title">
+            <span class="step-badge">3</span>
+            รายการทองและราคาขาย
+          </h2>
+          <button type="button" class="btn btn-gold btn-sm" id="btnAddRow">+ เพิ่มรายการ</button>
+        </div>
+
+        <p style="margin: 0 0 12px; font-size: 12.5px; color: var(--text-secondary);">
+          เลือกประเภทและรหัสทองจากรายการด้านล่าง ระบบจะใส่น้ำหนักมาตรฐานให้อัตโนมัติ (สามารถแก้ตัวเลขน้ำหนักตามจริงได้)
+        </p>
+
+        <div id="itemsContainer"></div>
+
+        <div class="alert-box alert-warning" id="vatWarning" role="alert">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0; margin-top:1px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span id="vatWarningText">ราคาขายต่ำกว่าราคารับซื้อคืนทองรูปพรรณ กรุณาตรวจสอบราคาต่อหน่วยหรือน้ำหนักอีกครั้ง</span>
+        </div>
+      </div>
+
+      <!-- Bottom Action Bar -->
+      <div class="editor-footer">
+        <button type="button" class="btn btn-sm" id="btnNewInvoice">ล้างฟอร์ม (ใบใหม่)</button>
+        <button type="button" class="btn btn-primary" id="btnPrintBottom">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          บันทึกและพิมพ์ (A5)
+        </button>
+      </div>
+    </section>
+
+    <!-- RIGHT: Live A5 Invoice Preview -->
+    <section class="preview-column" aria-label="ตัวอย่างใบกำกับภาษีขนาด A5">
+      <div class="preview-toolbar">
+        <span>ตัวอย่างหน้าพิมพ์จริง (<strong>A5 แนวตั้ง</strong>)</span>
+        <span>ตอนพิมพ์เลือกกระดาษ <strong>A5</strong> · มาตราส่วน <strong>100%</strong></span>
+      </div>
+
+      <div class="paper-stage" id="paperStage">
+        <div class="paper-scaler" id="paperScaler">
+        <article class="invoice-paper" id="invoicePaper">
+          <!-- Header -->
+          <table class="inv-table">
+            <colgroup>
+              <col style="width: 11%;">
+              <col style="width: 11%;">
+              <col style="width: 34%;">
+              <col style="width: 14%;">
+              <col style="width: 15%;">
+              <col style="width: 15%;">
+            </colgroup>
+            <tr>
+              <td colspan="4" class="inv-title">ใบเสร็จรับเงิน / ใบกำกับภาษีอย่างย่อ</td>
+              <td colspan="2" class="inv-docno">
+                <span id="pvDocPrefix">เลขที่1269/</span> <span id="pvDocNo">00008</span>
+              </td>
+            </tr>
+            <tr>
+              <td colspan="6" class="inv-company" id="pvShopName">บริษัท ห้างทองโชคอำนวย (เจ้นุช) จำกัด (สำนักงานใหญ่)</td>
+            </tr>
+            <tr>
+              <td colspan="6" class="inv-address" id="pvShopAddr">เลขที่ 455/1 หมู่ที่ 1 ตำบลวังเพิ่ม อำเภอสีชมพู จังหวัดขอนแก่น 40220</td>
+            </tr>
+            <tr>
+              <td colspan="6" class="inv-address" id="pvShopContact">โทร. 043-399175 &nbsp;&nbsp;&nbsp;&nbsp; เลขประจำตัวผู้เสียภาษี 0405560000601</td>
+            </tr>
+          </table>
+
+          <!-- Date, Customer & Association Price -->
+          <table class="inv-meta-table">
+            <colgroup>
+              <col style="width: 18%;">
+              <col style="width: 32%;">
+              <col style="width: 35%;">
+              <col style="width: 15%;">
+            </colgroup>
+            <tr>
+              <td></td>
+              <td></td>
+              <td style="text-align:right; padding-right:8px;">วันที่</td>
+              <td style="font-weight:700; white-space:nowrap;" id="pvDate">11 ธันวาคม 2569</td>
+            </tr>
+            <tr>
+              <td></td>
+              <td></td>
+              <td style="text-align:center;">ราคาขายสมาคม</td>
+              <td style="text-align:right;" class="tabular" id="pvAssocSell">58,800.00</td>
+            </tr>
+            <tr>
+              <td>นามผู้ซื้อ</td>
+              <td id="pvCustName">นาง สมภาร โกยทา</td>
+              <td style="text-align:center;">ราคารับซื้อสมาคม</td>
+              <td style="text-align:right;" class="tabular" id="pvAssocBuy">58,600.00</td>
+            </tr>
+            <tr>
+              <td style="white-space:nowrap;">เลขที่บัตรประชาชน</td>
+              <td class="tabular" id="pvCustId">34006030094</td>
+              <td style="text-align:center; white-space:nowrap;">ราคารับซื้อคืนทองรูปพรรณ(กรัม)</td>
+              <td style="text-align:right;" class="tabular" id="pvBuybackPerGram">3,796.00</td>
+            </tr>
+            <tr>
+              <td>ที่อยู่</td>
+              <td colspan="3" id="pvCustAddr">109 หมู่ที่ 14 ต.ศรีสุข อ.สีชมพู จ.ขอนแก่น</td>
+            </tr>
+          </table>
+
+          <!-- Items Table (Always 6 Rows like Excel A5 Form) -->
+          <table class="inv-items-table">
+            <colgroup>
+              <col style="width: 9%;">
+              <col style="width: 9%;">
+              <col style="width: 33%;">
+              <col style="width: 11%;">
+              <col style="width: 19%;">
+              <col style="width: 19%;">
+            </colgroup>
+            <thead>
+              <tr>
+                <th>ลำดับ</th>
+                <th colspan="2">รายการ / รายละเอียด</th>
+                <th>น้ำหนัก<br>(กรัม)</th>
+                <th>ราคาต่อหน่วย</th>
+                <th>จำนวนเงิน</th>
+              </tr>
+            </thead>
+            <tbody id="pvItemsBody"></tbody>
+          </table>
+
+          <!-- Totals & VAT Breakdown -->
+          <table class="inv-summary-table">
+            <colgroup>
+              <col style="width: 47%;">
+              <col style="width: 10%;">
+              <col style="width: 25%;">
+              <col style="width: 18%;">
+            </colgroup>
+            <tr>
+              <td style="text-align:right; padding-right:10px;">น้ำหนักรวม</td>
+              <td class="inv-box-cell" style="border-top:none;" id="pvTotalWeight">7.60</td>
+              <td></td>
+              <td></td>
+            </tr>
+            <tr>
+              <td class="inv-bahttext" id="pvBahtText">(สามหมื่นสองพันแปดร้อยบาทถ้วน)</td>
+              <td colspan="2" class="inv-summary-label">มูลค่าสินค้าก่อนหักราคารับซื้อ</td>
+              <td class="inv-box-cell" id="pvBeforeBuyback">32,541.56</td>
+            </tr>
+            <tr>
+              <td style="text-align:center;">จำนวนเงินรวมเป็นตัวอักษร</td>
+              <td colspan="2" class="inv-summary-label">หัก ราคารับซื้อคืนทองรูปพรรณ</td>
+              <td class="inv-box-cell" id="pvBuybackTotal">28,849.60</td>
+            </tr>
+            <tr>
+              <td></td>
+              <td colspan="2" class="inv-summary-label">ส่วนต่างฐานภาษีมูลค่าเพิ่ม</td>
+              <td class="inv-box-cell" id="pvVatBase">3,691.96</td>
+            </tr>
+            <tr>
+              <td class="inv-vat-note">(ราคานี้รวมภาษีมูลค่าเพิ่มแล้ว)</td>
+              <td colspan="2" class="inv-summary-label">ภาษีมูลค่าเพิ่ม</td>
+              <td class="inv-box-cell" id="pvVatAmount">258.44</td>
+            </tr>
+            <tr>
+              <td></td>
+              <td colspan="2" class="inv-summary-label">ราคารวมภาษีมูลค่าเพิ่ม</td>
+              <td class="inv-total-cell" id="pvGrandTotal">32,800.00</td>
+            </tr>
+          </table>
+
+          <!-- Signature -->
+          <div class="inv-sign">
+            ลงชื่อ..........................................................ผู้รับเงิน
+          </div>
+        </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Gold Picker Dropdown (escapes overflow) -->
+  <div class="picker-dropdown" id="goldPickerDropdown" role="listbox" aria-label="เลือกรหัสและประเภททอง"></div>
+
+  <!-- Dialog: Gold Code Catalog & Reference Guide -->
+  <dialog id="dlgCatalog">
+    <div class="dialog-shell">
+      <div class="dialog-head">
+        <h2>คู่มือรหัสประเภททอง (คลิกเพื่อเลือกใส่บิล หรือเพิ่ม/แก้ไขรหัสของร้าน)</h2>
+        <button type="button" class="btn btn-ghost btn-icon" data-close="dlgCatalog" aria-label="ปิดหน้าต่าง">✕</button>
+      </div>
+      <div class="dialog-body">
+        <div class="add-code-bar">
+          <input type="text" id="newCode" class="input" placeholder="รหัส เช่น ว7">
+          <input type="text" id="newName" class="input" placeholder="ชื่อรายการ เช่น แหวนทอง 2 สลึง">
+          <input type="number" id="newWeight" class="input input-number" step="0.01" min="0" placeholder="น้ำหนัก (กรัม)">
+          <button type="button" class="btn btn-primary" id="btnSaveCode">เพิ่มรหัส</button>
+        </div>
+
+        <div class="filter-pills" id="catalogFilters">
+          <button type="button" class="pill active" data-cat="ทั้งหมด">ทั้งหมด</button>
+          <button type="button" class="pill" data-cat="แหวน">แหวน</button>
+          <button type="button" class="pill" data-cat="สร้อยคอ">สร้อยคอ</button>
+          <button type="button" class="pill" data-cat="สร้อยข้อมือ">สร้อยข้อมือ</button>
+          <button type="button" class="pill" data-cat="ต่างหู">ต่างหู</button>
+          <button type="button" class="pill" data-cat="จี้">จี้</button>
+          <button type="button" class="pill" data-cat="กำไล">กำไล</button>
+        </div>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width:90px;">รหัสที่พิมพ์</th>
+              <th>รายการ / รายละเอียดที่ได้</th>
+              <th style="width:120px; text-align:right;">น้ำหนัก (กรัม)</th>
+              <th style="width:150px; text-align:right;">จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="catalogTableBody"></tbody>
+        </table>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn btn-ghost btn-sm" id="btnResetCatalog">คืนค่ารหัสเริ่มต้น</button>
+        <button type="button" class="btn" data-close="dlgCatalog">ปิด</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Dialog: Invoice History & CSV Export -->
+  <dialog id="dlgHistory">
+    <div class="dialog-shell">
+      <div class="dialog-head">
+        <h2>ประวัติการออกใบกำกับภาษี</h2>
+        <button type="button" class="btn btn-ghost btn-icon" data-close="dlgHistory" aria-label="ปิดหน้าต่าง">✕</button>
+      </div>
+      <div class="dialog-body">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
+          <input type="text" id="historySearch" class="input" style="max-width:300px;" placeholder="ค้นหาเลขที่บิล, ชื่อผู้ซื้อ, เลขบัตร...">
+          <button type="button" class="btn btn-gold btn-sm" id="btnExportCsv">ส่งออกเป็นไฟล์ Excel (.csv)</button>
+        </div>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>เลขที่</th>
+              <th>วันที่</th>
+              <th>ผู้ซื้อ</th>
+              <th>รายการ</th>
+              <th style="text-align:right;">ยอดรวม (บาท)</th>
+              <th style="text-align:right;">จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody"></tbody>
+        </table>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn" data-close="dlgHistory">ปิด</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Dialog: Shop Settings -->
+  <dialog id="dlgSettings">
+    <div class="dialog-shell">
+      <div class="dialog-head">
+        <h2>ตั้งค่าข้อมูลร้านและเลขที่ใบกำกับ</h2>
+        <button type="button" class="btn btn-ghost btn-icon" data-close="dlgSettings" aria-label="ปิดหน้าต่าง">✕</button>
+      </div>
+      <div class="dialog-body">
+        <div class="form-grid">
+          <div class="field span-2">
+            <label for="setShopName">ชื่อบริษัท / ห้างทอง</label>
+            <input type="text" id="setShopName" class="input">
+          </div>
+          <div class="field span-2">
+            <label for="setShopAddr">ที่อยู่ร้าน</label>
+            <input type="text" id="setShopAddr" class="input">
+          </div>
+          <div class="field">
+            <label for="setShopPhone">เบอร์โทรศัพท์</label>
+            <input type="text" id="setShopPhone" class="input">
+          </div>
+          <div class="field">
+            <label for="setShopTaxId">เลขประจำตัวผู้เสียภาษี</label>
+            <input type="text" id="setShopTaxId" class="input tabular">
+          </div>
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn" data-close="dlgSettings">ยกเลิก</button>
+        <button type="button" class="btn btn-primary" id="btnSaveSettings">บันทึกการตั้งค่า</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================
+         1. DEFAULT DATA & STORAGE KEYS
+         ========================================= */
+      const STORAGE_KEYS = {
+        catalog: 'gold_inv_catalog_v1',
+        history: 'gold_inv_history_v1',
+        customers: 'gold_inv_customers_v1',
+        settings: 'gold_inv_settings_v1',
+        lastState: 'gold_inv_last_state_v1'
+      };
+
+      const DEFAULT_SETTINGS = {
+        shopName: 'บริษัท ห้างทองโชคอำนวย (เจ้นุช) จำกัด (สำนักงานใหญ่)',
+        shopAddr: 'เลขที่ 455/1 หมู่ที่ 1 ตำบลวังเพิ่ม อำเภอสีชมพู จังหวัดขอนแก่น 40220',
+        shopPhone: '043-399175',
+        shopTaxId: '0405560000601',
+        docPrefix: 'เลขที่1269/'
+      };
+
+      const DEFAULT_CATALOG = [
+        // แหวน
+        { code: 'ว1', name: 'แหวนทอง ครึ่งสลึง', weight: 1.90, category: 'แหวน' },
+        { code: 'ว2', name: 'แหวนทอง 1 สลึง', weight: 3.80, category: 'แหวน' },
+        { code: 'ว7', name: 'แหวนทอง 2 สลึง', weight: 7.60, category: 'แหวน' },
+        { code: 'ว8', name: 'แหวนทอง 1 บาท', weight: 15.16, category: 'แหวน' },
+        { code: 'ว9', name: 'แหวนทอง 2 บาท', weight: 30.32, category: 'แหวน' },
+        // สร้อยคอ
+        { code: 'ส1', name: 'สร้อยคอทอง ครึ่งสลึง', weight: 1.90, category: 'สร้อยคอ' },
+        { code: 'ส2', name: 'สร้อยคอทอง 1 สลึง', weight: 3.80, category: 'สร้อยคอ' },
+        { code: 'ส3', name: 'สร้อยคอทอง 2 สลึง', weight: 7.60, category: 'สร้อยคอ' },
+        { code: 'ส4', name: 'สร้อยคอทอง 1 บาท', weight: 15.16, category: 'สร้อยคอ' },
+        { code: 'ส5', name: 'สร้อยคอทอง 2 บาท', weight: 30.32, category: 'สร้อยคอ' },
+        { code: 'ส6', name: 'สร้อยคอทอง 3 บาท', weight: 45.48, category: 'สร้อยคอ' },
+        { code: 'ส7', name: 'สร้อยคอทอง 5 บาท', weight: 75.80, category: 'สร้อยคอ' },
+        // สร้อยข้อมือ
+        { code: 'ข1', name: 'สร้อยข้อมือทอง ครึ่งสลึง', weight: 1.90, category: 'สร้อยข้อมือ' },
+        { code: 'ข2', name: 'สร้อยข้อมือทอง 1 สลึง', weight: 3.80, category: 'สร้อยข้อมือ' },
+        { code: 'ข3', name: 'สร้อยข้อมือทอง 2 สลึง', weight: 7.60, category: 'สร้อยข้อมือ' },
+        { code: 'ข4', name: 'สร้อยข้อมือทอง 1 บาท', weight: 15.16, category: 'สร้อยข้อมือ' },
+        { code: 'ข5', name: 'สร้อยข้อมือทอง 2 บาท', weight: 30.32, category: 'สร้อยข้อมือ' },
+        { code: 'ข6', name: 'สร้อยข้อมือทอง 3 บาท', weight: 45.48, category: 'สร้อยข้อมือ' },
+        // ต่างหู
+        { code: 'ต1', name: 'ต่างหูทอง ครึ่งสลึง', weight: 1.90, category: 'ต่างหู' },
+        { code: 'ต2', name: 'ต่างหูทอง 1 สลึง', weight: 3.80, category: 'ต่างหู' },
+        { code: 'ต3', name: 'ต่างหูทอง 2 สลึง', weight: 7.60, category: 'ต่างหู' },
+        { code: 'ต4', name: 'ต่างหูทอง 1 บาท', weight: 15.16, category: 'ต่างหู' },
+        // จี้
+        { code: 'จ1', name: 'จี้ทอง ครึ่งสลึง', weight: 1.90, category: 'จี้' },
+        { code: 'จ2', name: 'จี้ทอง 1 สลึง', weight: 3.80, category: 'จี้' },
+        { code: 'จ3', name: 'จี้ทอง 2 สลึง', weight: 7.60, category: 'จี้' },
+        { code: 'จ4', name: 'จี้ทอง 1 บาท', weight: 15.16, category: 'จี้' },
+        // กำไล
+        { code: 'ก1', name: 'กำไลทอง 1 สลึง', weight: 3.80, category: 'กำไล' },
+        { code: 'ก2', name: 'กำไลทอง 2 สลึง', weight: 7.60, category: 'กำไล' },
+        { code: 'ก3', name: 'กำไลทอง 1 บาท', weight: 15.16, category: 'กำไล' },
+        { code: 'ก4', name: 'กำไลทอง 2 บาท', weight: 30.32, category: 'กำไล' }
+      ];
+
+      const THAI_MONTHS = [
+        'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+        'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+      ];
+
+      /* =========================================
+         2. STATE
+         ========================================= */
+      function loadJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function saveJson(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+          // Ignore storage quota errors
+        }
+      }
+
+      let settings = Object.assign({}, DEFAULT_SETTINGS, loadJson(STORAGE_KEYS.settings, {}));
+      let catalog = loadJson(STORAGE_KEYS.catalog, null);
+      if (!Array.isArray(catalog) || catalog.length === 0) {
+        catalog = DEFAULT_CATALOG.map(x => Object.assign({}, x));
+      }
+      let history = loadJson(STORAGE_KEYS.history, []);
+      let customers = loadJson(STORAGE_KEYS.customers, []);
+
+      let items = [
+        { code: 'ว7', name: 'แหวนทอง 2 สลึง', weight: 7.60, price: 32800 }
+      ];
+
+      let activePickerRow = -1;
+      let activeCatalogCategory = 'ทั้งหมด';
+
+      /* =========================================
+         3. MATH & THAI BAHTTEXT (EXACT EXCEL FORMULAS)
+         ========================================= */
+      function round2(num) {
+        return Math.round((num + Number.EPSILON) * 100) / 100;
+      }
+
+      function formatMoney(num) {
+        if (!Number.isFinite(num)) return '0.00';
+        return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function formatThaiDate(isoStr) {
+        if (!isoStr) return '';
+        const parts = isoStr.split('-');
+        if (parts.length !== 3) return isoStr;
+        const y = parseInt(parts[0], 10);
+        const m = parseInt(parts[1], 10) - 1;
+        const d = parseInt(parts[2], 10);
+        if (isNaN(y) || isNaN(m) || isNaN(d) || m < 0 || m > 11) return isoStr;
+        return `${d} ${THAI_MONTHS[m]} ${y + 543}`;
+      }
+
+      function thaiBahtText(amount) {
+        if (!Number.isFinite(amount) || amount <= 0) return 'ศูนย์บาทถ้วน';
+        const fixed = round2(amount).toFixed(2);
+        const [intPartStr, decPartStr] = fixed.split('.');
+
+        const digits = ['ศูนย์', 'หนึ่ง', 'สอง', 'สาม', 'สี่', 'ห้า', 'หก', 'เจ็ด', 'แปด', 'เก้า'];
+        const places = ['', 'สิบ', 'ร้อย', 'พัน', 'หมื่น', 'แสน', 'ล้าน'];
+
+        function readSection(numStr) {
+          let result = '';
+          const len = numStr.length;
+          for (let i = 0; i < len; i++) {
+            const d = parseInt(numStr[i], 10);
+            const pos = len - i - 1;
+            if (d === 0) continue;
+            if (pos === 1 && d === 1) {
+              result += 'สิบ';
+            } else if (pos === 1 && d === 2) {
+              result += 'ยี่สิบ';
+            } else if (pos === 0 && d === 1 && len > 1) {
+              result += 'เอ็ด';
+            } else {
+              result += digits[d] + places[pos];
+            }
+          }
+          return result;
+        }
+
+        function readInteger(str) {
+          const clean = str.replace(/^0+/, '') || '0';
+          if (clean === '0') return 'ศูนย์';
+          let out = '';
+          let remaining = clean;
+          while (remaining.length > 6) {
+            const headLen = remaining.length % 6 || 6;
+            const head = remaining.slice(0, headLen);
+            out += readSection(head) + 'ล้าน';
+            remaining = remaining.slice(headLen);
+          }
+          out += readSection(remaining);
+          return out;
+        }
+
+        const bahtText = readInteger(intPartStr) + 'บาท';
+        if (decPartStr === '00') {
+          return bahtText + 'ถ้วน';
+        }
+        return bahtText + readSection(decPartStr) + 'สตางค์';
+      }
+
+      function calculateInvoice() {
+        const assocSell = parseFloat(document.getElementById('inAssocSell').value) || 0;
+        // Excel F7: =F6-200
+        const assocBuy = Math.max(0, assocSell - 200);
+        // Excel F8: =ROUND((((F7*98.2)/100)/15.16),0)
+        const buybackPerGram = Math.round(((assocBuy * 98.2) / 100) / 15.16);
+
+        let totalWeight = 0;
+        let grandTotal = 0;
+        items.forEach(item => {
+          const w = parseFloat(item.weight) || 0;
+          const p = parseFloat(item.price) || 0;
+          totalWeight += w;
+          grandTotal += p;
+        });
+
+        totalWeight = round2(totalWeight);
+        grandTotal = round2(grandTotal);
+
+        // Excel F20: =ROUND((F8*D18),2)
+        const buybackTotal = round2(buybackPerGram * totalWeight);
+        // Excel F21: =ROUND((((F23-F20)*100)/107),2)
+        const vatBase = grandTotal > 0 ? round2(((grandTotal - buybackTotal) * 100) / 107) : 0;
+        // Excel F22: =ROUND(((F21*7)/100),2)
+        const vatAmount = grandTotal > 0 ? round2((vatBase * 7) / 100) : 0;
+        // Excel F19: =ROUND((F23-F22),2)
+        const beforeBuyback = grandTotal > 0 ? round2(grandTotal - vatAmount) : 0;
+
+        return {
+          assocSell,
+          assocBuy,
+          buybackPerGram,
+          totalWeight,
+          grandTotal,
+          buybackTotal,
+          vatBase,
+          vatAmount,
+          beforeBuyback,
+          bahtText: `(${thaiBahtText(grandTotal)})`
+        };
+      }
+
+      /* =========================================
+         4. RENDER FORM ITEMS & LIVE A5 PREVIEW
+         ========================================= */
+      function findGoldByCode(code) {
+        if (!code) return null;
+        const clean = code.trim().toLowerCase();
+        return catalog.find(g => g.code.toLowerCase() === clean) || null;
+      }
+
+      function inferCategory(name) {
+        if (name.includes('แหวน')) return 'แหวน';
+        if (name.includes('ข้อมือ')) return 'สร้อยข้อมือ';
+        if (name.includes('สร้อยคอ') || name.includes('สร้อย')) return 'สร้อยคอ';
+        if (name.includes('ต่างหู')) return 'ต่างหู';
+        if (name.includes('จี้')) return 'จี้';
+        if (name.includes('กำไล')) return 'กำไล';
+        return 'อื่นๆ';
+      }
+
+      function buildGoldSelectOptions(selectedCode) {
+        const groups = {};
+        catalog.forEach(g => {
+          const cat = g.category || inferCategory(g.name);
+          if (!groups[cat]) groups[cat] = [];
+          groups[cat].push(g);
+        });
+
+        let html = `<option value="">-- เลือกประเภทและรหัสทอง --</option>`;
+        Object.keys(groups).forEach(cat => {
+          html += `<optgroup label="${escapeHtml(cat)}">`;
+          groups[cat].forEach(g => {
+            const isSel = selectedCode && g.code.toLowerCase() === selectedCode.toLowerCase() ? ' selected' : '';
+            html += `<option value="${escapeHtml(g.code)}"${isSel}>${escapeHtml(g.code)} — ${escapeHtml(g.name)} (${g.weight.toFixed(2)} กรัม)</option>`;
+          });
+          html += `</optgroup>`;
+        });
+        return html;
+      }
+
+      function renderItemEditors() {
+        const container = document.getElementById('itemsContainer');
+        container.innerHTML = '';
+
+        items.forEach((item, idx) => {
+          const rowEl = document.createElement('div');
+          rowEl.className = 'item-row';
+
+          rowEl.innerHTML = `
+            <div class="item-row-head">
+              <span class="item-row-label">รายการที่ ${idx + 1}</span>
+              ${items.length > 1 ? `<button type="button" class="btn btn-danger-ghost btn-sm" data-remove="${idx}">ลบรายการ</button>` : ''}
+            </div>
+            <div class="field" style="margin-bottom:10px;">
+              <label for="itemSelect_${idx}">ประเภทและรหัสทอง</label>
+              <select id="itemSelect_${idx}" class="select" data-idx="${idx}" data-field="goldSelect">
+                ${buildGoldSelectOptions(item.code)}
+              </select>
+            </div>
+            <div class="item-numbers">
+              <div class="field">
+                <label for="itemWeight_${idx}">น้ำหนัก (กรัม)</label>
+                <input type="number" id="itemWeight_${idx}" class="input input-number" data-idx="${idx}" data-field="weight" step="0.01" min="0" value="${item.weight !== '' ? item.weight : ''}" placeholder="7.60">
+              </div>
+              <div class="field">
+                <label for="itemPrice_${idx}">ราคาต่อหน่วย / จำนวนเงิน (บาท)</label>
+                <input type="number" id="itemPrice_${idx}" class="input input-number" data-idx="${idx}" data-field="price" step="1" min="0" value="${item.price !== '' ? item.price : ''}" placeholder="32800">
+              </div>
+            </div>
+          `;
+
+          container.appendChild(rowEl);
+        });
+
+        // Disable add button if already 6 rows (max on A5 table)
+        document.getElementById('btnAddRow').disabled = items.length >= 6;
+      }
+
+      function getCustomerFullData() {
+        const prefix = document.getElementById('inCustPrefix').value;
+        const nameOnly = document.getElementById('inCustName').value.trim();
+        const fullName = nameOnly ? (prefix ? `${prefix} ${nameOnly}` : nameOnly) : '';
+        const custId = document.getElementById('inCustId').value.trim();
+
+        const addrNo = document.getElementById('inAddrNo').value.trim();
+        const addrMoo = document.getElementById('inAddrMoo').value.trim().replace(/\D/g, '');
+        const addrTambon = document.getElementById('inAddrTambon').value.trim().replace(/^ต\.\s*/, '');
+        const addrAmphoe = document.getElementById('inAddrAmphoe').value.trim().replace(/^อ\.\s*/, '');
+        const addrProvince = document.getElementById('inAddrProvince').value.trim().replace(/^จ\.\s*/, '');
+
+        const addrParts = [];
+        if (addrNo) addrParts.push(addrNo);
+        if (addrMoo) addrParts.push(`หมู่ที่ ${addrMoo}`);
+        if (addrTambon) addrParts.push(`ต.${addrTambon}`);
+        if (addrAmphoe) addrParts.push(`อ.${addrAmphoe}`);
+        if (addrProvince) addrParts.push(`จ.${addrProvince}`);
+
+        return {
+          prefix,
+          nameOnly,
+          fullName,
+          custId,
+          addrNo,
+          addrMoo,
+          addrTambon,
+          addrAmphoe,
+          addrProvince,
+          fullAddr: addrParts.join(' ')
+        };
+      }
+
+      function parseAndFillCustomer(rec) {
+        const knownPrefixes = ['นางสาว', 'เด็กชาย', 'เด็กหญิง', 'นาง', 'นาย'];
+        let prefix = rec.custPrefix ?? null;
+        let nameOnly = rec.custNameOnly ?? null;
+
+        if (nameOnly === null) {
+          const rawName = (rec.custName || '').trim();
+          prefix = '';
+          nameOnly = rawName;
+          for (const p of knownPrefixes) {
+            if (rawName.startsWith(p + ' ')) {
+              prefix = p;
+              nameOnly = rawName.slice(p.length + 1).trim();
+              break;
+            } else if (rawName.startsWith(p) && rawName.length > p.length) {
+              prefix = p;
+              nameOnly = rawName.slice(p.length).trim();
+              break;
+            }
+          }
+        }
+
+        document.getElementById('inCustPrefix').value = prefix || '';
+        document.getElementById('inCustName').value = nameOnly || '';
+        document.getElementById('inCustId').value = rec.custId || '';
+
+        if (rec.addrParts) {
+          document.getElementById('inAddrNo').value = rec.addrParts.addrNo || '';
+          document.getElementById('inAddrMoo').value = rec.addrParts.addrMoo || '';
+          document.getElementById('inAddrTambon').value = rec.addrParts.addrTambon || '';
+          document.getElementById('inAddrAmphoe').value = rec.addrParts.addrAmphoe || '';
+          document.getElementById('inAddrProvince').value = rec.addrParts.addrProvince || '';
+        } else {
+          // Parse legacy single-string address
+          const raw = (rec.custAddr || '').trim();
+          const mNo = raw.match(/^([^\s]+)/);
+          const mMoo = raw.match(/หมู่ที่\s*(\d+)/);
+          const mTambon = raw.match(/ต\.([^\s]+)/);
+          const mAmphoe = raw.match(/อ\.([^\s]+)/);
+          const mProv = raw.match(/จ\.([^\s]+)/);
+          document.getElementById('inAddrNo').value = (mNo && !/^(หมู่ที่|ต\.|อ\.|จ\.)/.test(mNo[1])) ? mNo[1] : '';
+          document.getElementById('inAddrMoo').value = mMoo ? mMoo[1] : '';
+          document.getElementById('inAddrTambon').value = mTambon ? mTambon[1] : '';
+          document.getElementById('inAddrAmphoe').value = mAmphoe ? mAmphoe[1] : '';
+          document.getElementById('inAddrProvince').value = mProv ? mProv[1] : '';
+        }
+      }
+
+      /* =========================================
+         3.5 THAI DATE SELECTORS & AUTO DOC NUMBER
+         ========================================= */
+      function initThaiDateDropdowns() {
+        const daySel = document.getElementById('inDay');
+        const monthSel = document.getElementById('inMonth');
+        const yearSel = document.getElementById('inYearBE');
+
+        daySel.innerHTML = '';
+        for (let d = 1; d <= 31; d++) {
+          const opt = document.createElement('option');
+          opt.value = String(d);
+          opt.textContent = `วันที่ ${d}`;
+          daySel.appendChild(opt);
+        }
+
+        monthSel.innerHTML = '';
+        THAI_MONTHS.forEach((mName, idx) => {
+          const opt = document.createElement('option');
+          opt.value = String(idx);
+          opt.textContent = mName;
+          monthSel.appendChild(opt);
+        });
+
+        yearSel.innerHTML = '';
+        const currentBE = new Date().getFullYear() + 543;
+        const startBE = Math.min(2567, currentBE - 2);
+        const endBE = Math.max(2575, currentBE + 5);
+        for (let y = startBE; y <= endBE; y++) {
+          const opt = document.createElement('option');
+          opt.value = String(y);
+          opt.textContent = `พ.ศ. ${y}`;
+          yearSel.appendChild(opt);
+        }
+      }
+
+      function clampDayForMonth() {
+        const monthIdx = parseInt(document.getElementById('inMonth').value, 10) || 0;
+        const yearBE = parseInt(document.getElementById('inYearBE').value, 10) || (new Date().getFullYear() + 543);
+        const maxDay = new Date(yearBE - 543, monthIdx + 1, 0).getDate();
+        const daySel = document.getElementById('inDay');
+        const currentDay = parseInt(daySel.value, 10) || 1;
+        if (currentDay > maxDay) {
+          daySel.value = String(maxDay);
+        }
+      }
+
+      function getSelectedDateInfo() {
+        const day = parseInt(document.getElementById('inDay').value, 10) || 1;
+        const monthIdx = parseInt(document.getElementById('inMonth').value, 10) || 0;
+        const yearBE = parseInt(document.getElementById('inYearBE').value, 10) || (new Date().getFullYear() + 543);
+        const yearAD = yearBE - 543;
+        const mm = String(monthIdx + 1).padStart(2, '0');
+        const dd = String(day).padStart(2, '0');
+        const yyBE = String(yearBE).slice(-2);
+
+        return {
+          day,
+          monthIdx,
+          yearBE,
+          isoDate: `${yearAD}-${mm}-${dd}`,
+          thaiDate: `${day} ${THAI_MONTHS[monthIdx]} ${yearBE}`,
+          docPrefix: `เลขที่${mm}${yyBE}/`,
+          docNo: String(day).padStart(5, '0')
+        };
+      }
+
+      function setDateParts(day, monthIdx, yearBE) {
+        const yearSel = document.getElementById('inYearBE');
+        if (!Array.from(yearSel.options).some(o => o.value === String(yearBE))) {
+          const opt = document.createElement('option');
+          opt.value = String(yearBE);
+          opt.textContent = `พ.ศ. ${yearBE}`;
+          yearSel.appendChild(opt);
+        }
+        yearSel.value = String(yearBE);
+        document.getElementById('inMonth').value = String(monthIdx);
+        document.getElementById('inDay').value = String(day);
+        clampDayForMonth();
+      }
+
+      function setDateToday() {
+        const now = new Date();
+        setDateParts(now.getDate(), now.getMonth(), now.getFullYear() + 543);
+      }
+
+      function setDateFromIso(isoStr) {
+        if (!isoStr) {
+          setDateToday();
+          return;
+        }
+        const parts = isoStr.split('-');
+        if (parts.length !== 3) {
+          setDateToday();
+          return;
+        }
+        const y = parseInt(parts[0], 10);
+        const m = parseInt(parts[1], 10) - 1;
+        const d = parseInt(parts[2], 10);
+        if (isNaN(y) || isNaN(m) || isNaN(d)) {
+          setDateToday();
+          return;
+        }
+        setDateParts(d, m, y + 543);
+      }
+
+      function renderPreview() {
+        const calc = calculateInvoice();
+        const dateInfo = getSelectedDateInfo();
+
+        // Update auto-calc strip & Thai date label on form
+        document.getElementById('thaiDateSummary').textContent = `วันที่ ${dateInfo.thaiDate}`;
+        document.getElementById('outAutoDocNo').textContent = `${dateInfo.docPrefix} ${dateInfo.docNo}`;
+        document.getElementById('outAssocBuy').textContent = `${formatMoney(calc.assocBuy)} บาท`;
+        document.getElementById('outBuybackPerGram').textContent = `${formatMoney(calc.buybackPerGram)} บาท`;
+
+        // Warning if selling price < buyback total
+        const warnBox = document.getElementById('vatWarning');
+        if (calc.grandTotal > 0 && calc.grandTotal < calc.buybackTotal) {
+          warnBox.classList.add('show');
+        } else {
+          warnBox.classList.remove('show');
+        }
+
+        // Shop header
+        document.getElementById('topbarShopName').textContent = settings.shopName;
+        document.getElementById('pvDocPrefix').textContent = dateInfo.docPrefix;
+        document.getElementById('pvShopName').textContent = settings.shopName;
+        document.getElementById('pvShopAddr').textContent = settings.shopAddr;
+        document.getElementById('pvShopContact').innerHTML =
+          `โทร. ${escapeHtml(settings.shopPhone)} &nbsp;&nbsp;&nbsp;&nbsp; เลขประจำตัวผู้เสียภาษี ${escapeHtml(settings.shopTaxId)}`;
+
+        // Meta fields
+        const cust = getCustomerFullData();
+
+        document.getElementById('pvDocNo').textContent = dateInfo.docNo;
+        document.getElementById('pvDate').textContent = dateInfo.thaiDate;
+        document.getElementById('pvAssocSell').textContent = formatMoney(calc.assocSell);
+        document.getElementById('pvAssocBuy').textContent = formatMoney(calc.assocBuy);
+        document.getElementById('pvBuybackPerGram').textContent = formatMoney(calc.buybackPerGram);
+        document.getElementById('pvCustName').textContent = cust.fullName;
+        document.getElementById('pvCustId').textContent = cust.custId;
+        document.getElementById('pvCustAddr').textContent = cust.fullAddr;
+
+        // ID digit counter
+        const digitsOnly = cust.custId.replace(/\D/g, '');
+        const idHint = document.getElementById('idCountHint');
+        idHint.textContent = `${digitsOnly.length} / 13 หลัก`;
+        idHint.style.color = digitsOnly.length === 13 ? 'var(--success-text)' : 'var(--text-secondary)';
+
+        // 6 fixed item rows (exact A5 Excel form look)
+        const tbody = document.getElementById('pvItemsBody');
+        tbody.innerHTML = '';
+        for (let i = 0; i < 6; i++) {
+          const item = items[i];
+          const tr = document.createElement('tr');
+          const hasData = item && (item.code || item.name || Number(item.weight) > 0 || Number(item.price) > 0);
+          if (hasData) {
+            const w = parseFloat(item.weight) || 0;
+            const p = parseFloat(item.price) || 0;
+            tr.innerHTML = `
+              <td class="col-idx">${i + 1}</td>
+              <td class="col-code">${escapeHtml(item.code)}</td>
+              <td class="col-desc">${escapeHtml(item.name)}</td>
+              <td class="col-num">${w > 0 ? formatMoney(w) : ''}</td>
+              <td class="col-num">${p > 0 ? formatMoney(p) : ''}</td>
+              <td class="col-num">${p > 0 ? formatMoney(p) : ''}</td>
+            `;
+          } else {
+            tr.innerHTML = `
+              <td class="col-idx"></td>
+              <td class="col-code"></td>
+              <td class="col-desc"></td>
+              <td class="col-num"></td>
+              <td class="col-num"></td>
+              <td class="col-num"></td>
+            `;
+          }
+          tbody.appendChild(tr);
+        }
+
+        // Summary block
+        document.getElementById('pvTotalWeight').textContent = calc.totalWeight > 0 ? formatMoney(calc.totalWeight) : '0.00';
+        document.getElementById('pvBahtText').textContent = calc.bahtText;
+        document.getElementById('pvBeforeBuyback').textContent = formatMoney(calc.beforeBuyback);
+        document.getElementById('pvBuybackTotal').textContent = formatMoney(calc.buybackTotal);
+        document.getElementById('pvVatBase').textContent = formatMoney(calc.vatBase);
+        document.getElementById('pvVatAmount').textContent = formatMoney(calc.vatAmount);
+        document.getElementById('pvGrandTotal').textContent = formatMoney(calc.grandTotal);
+
+        // Save sticky daily state (assocSell)
+        saveJson(STORAGE_KEYS.lastState, {
+          assocSell: calc.assocSell
+        });
+      }
+
+      /* =========================================
+         5. SMART GOLD PICKER DROPDOWN
+         ========================================= */
+      const pickerEl = document.getElementById('goldPickerDropdown');
+
+      function openGoldPicker(rowIdx, anchorEl, filterText) {
+        activePickerRow = rowIdx;
+        const q = (filterText || '').trim().toLowerCase();
+        const filtered = catalog.filter(g =>
+          !q ||
+          g.code.toLowerCase().includes(q) ||
+          g.name.toLowerCase().includes(q) ||
+          (g.category && g.category.toLowerCase().includes(q))
+        );
+
+        if (filtered.length === 0) {
+          pickerEl.innerHTML = `<div style="padding:12px; font-size:13px; color:var(--text-secondary);">ไม่พบรหัสทองที่ตรงกับ "${escapeHtml(filterText)}" — คุณสามารถพิมพ์ชื่อรายการเองได้เลย</div>`;
+        } else {
+          // Group by category
+          const groups = {};
+          filtered.forEach(g => {
+            const cat = g.category || inferCategory(g.name);
+            if (!groups[cat]) groups[cat] = [];
+            groups[cat].push(g);
+          });
+
+          pickerEl.innerHTML = '';
+          Object.keys(groups).forEach(cat => {
+            const head = document.createElement('div');
+            head.className = 'picker-group-label';
+            head.textContent = cat;
+            pickerEl.appendChild(head);
+
+            groups[cat].forEach(g => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'picker-option';
+              btn.innerHTML = `
+                <span class="picker-code">${escapeHtml(g.code)}</span>
+                <span>${escapeHtml(g.name)}</span>
+                <span class="picker-weight">${g.weight.toFixed(2)} กรัม</span>
+              `;
+              btn.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                selectGoldForRow(rowIdx, g);
+                closeGoldPicker();
+              });
+              pickerEl.appendChild(btn);
+            });
+          });
+        }
+
+        const rect = anchorEl.getBoundingClientRect();
+        const dropWidth = Math.max(rect.width, 320);
+        const left = Math.min(rect.left, window.innerWidth - dropWidth - 12);
+        const spaceBelow = window.innerHeight - rect.bottom;
+        pickerEl.style.width = dropWidth + 'px';
+        pickerEl.style.left = Math.max(12, left) + 'px';
+        if (spaceBelow < 260 && rect.top > 280) {
+          pickerEl.style.top = 'auto';
+          pickerEl.style.bottom = (window.innerHeight - rect.top + 4) + 'px';
+        } else {
+          pickerEl.style.bottom = 'auto';
+          pickerEl.style.top = (rect.bottom + 4) + 'px';
+        }
+        pickerEl.classList.add('open');
+      }
+
+      function closeGoldPicker() {
+        pickerEl.classList.remove('open');
+        activePickerRow = -1;
+      }
+
+      function selectGoldForRow(rowIdx, goldObj) {
+        if (!items[rowIdx]) return;
+        items[rowIdx].code = goldObj.code;
+        items[rowIdx].name = goldObj.name;
+        items[rowIdx].weight = goldObj.weight;
+        renderItemEditors();
+        renderPreview();
+        // Focus price input next so staff can type the price immediately
+        const priceEl = document.getElementById(`itemPrice_${rowIdx}`);
+        if (priceEl) {
+          priceEl.focus();
+          priceEl.select();
+        }
+      }
+
+      /* =========================================
+         6. CATALOG DIALOG (GUIDE + CRUD)
+         ========================================= */
+      function renderCatalogTable() {
+        const tbody = document.getElementById('catalogTableBody');
+        tbody.innerHTML = '';
+
+        const list = activeCatalogCategory === 'ทั้งหมด'
+          ? catalog
+          : catalog.filter(g => (g.category || inferCategory(g.name)) === activeCatalogCategory);
+
+        if (list.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-secondary); padding:20px;">ไม่มีรายการในหมวดนี้</td></tr>`;
+          return;
+        }
+
+        list.forEach(g => {
+          const realIdx = catalog.indexOf(g);
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><span class="picker-code">${escapeHtml(g.code)}</span></td>
+            <td><strong>${escapeHtml(g.name)}</strong></td>
+            <td style="text-align:right;" class="tabular">${g.weight.toFixed(2)}</td>
+            <td style="text-align:right; white-space:nowrap;">
+              <button type="button" class="btn btn-gold btn-sm" data-use-code="${realIdx}">ใส่ในบิล</button>
+              <button type="button" class="btn btn-danger-ghost btn-sm" data-del-code="${realIdx}">ลบ</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      /* =========================================
+         7. HISTORY, CUSTOMER MEMORY & CSV EXPORT
+         ========================================= */
+      function padDocNo(numStr) {
+        const m = String(numStr || '').match(/^(\d+)$/);
+        if (!m) return numStr;
+        const width = Math.max(5, m[1].length);
+        const next = parseInt(m[1], 10) + 1;
+        return String(next).padStart(width, '0');
+      }
+
+      function saveCurrentToHistory() {
+        const calc = calculateInvoice();
+        const dateInfo = getSelectedDateInfo();
+        const cust = getCustomerFullData();
+        const record = {
+          id: Date.now(),
+          docPrefix: dateInfo.docPrefix,
+          docNo: dateInfo.docNo,
+          dateIso: dateInfo.isoDate,
+          dateThai: dateInfo.thaiDate,
+          assocSell: calc.assocSell,
+          custPrefix: cust.prefix,
+          custNameOnly: cust.nameOnly,
+          custName: cust.fullName,
+          custId: cust.custId,
+          custAddr: cust.fullAddr,
+          addrParts: {
+            addrNo: cust.addrNo,
+            addrMoo: cust.addrMoo,
+            addrTambon: cust.addrTambon,
+            addrAmphoe: cust.addrAmphoe,
+            addrProvince: cust.addrProvince
+          },
+          items: items.map(x => Object.assign({}, x)),
+          totalWeight: calc.totalWeight,
+          buybackTotal: calc.buybackTotal,
+          vatBase: calc.vatBase,
+          vatAmount: calc.vatAmount,
+          grandTotal: calc.grandTotal
+        };
+
+        // Replace if same docNo + dateIso exists, else prepend
+        const existingIdx = history.findIndex(h => h.docNo === record.docNo && h.dateIso === record.dateIso);
+        if (existingIdx >= 0) {
+          history[existingIdx] = record;
+        } else {
+          history.unshift(record);
+        }
+        saveJson(STORAGE_KEYS.history, history);
+        updateHistoryCount();
+
+        // Remember customer
+        if (record.custName) {
+          const cIdx = customers.findIndex(c =>
+            (record.custId && c.custId === record.custId) || c.custName === record.custName
+          );
+          const custObj = {
+            custPrefix: record.custPrefix,
+            custNameOnly: record.custNameOnly,
+            custName: record.custName,
+            custId: record.custId,
+            custAddr: record.custAddr,
+            addrParts: record.addrParts
+          };
+          if (cIdx >= 0) customers[cIdx] = custObj;
+          else customers.unshift(custObj);
+          saveJson(STORAGE_KEYS.customers, customers.slice(0, 300));
+        }
+      }
+
+      function updateHistoryCount() {
+        document.getElementById('historyCount').textContent = history.length;
+      }
+
+      function renderHistoryTable(query) {
+        const tbody = document.getElementById('historyTableBody');
+        const q = (query || '').trim().toLowerCase();
+        const filtered = history.filter(h =>
+          !q ||
+          (h.docNo && h.docNo.toLowerCase().includes(q)) ||
+          (h.custName && h.custName.toLowerCase().includes(q)) ||
+          (h.custId && h.custId.toLowerCase().includes(q))
+        );
+
+        tbody.innerHTML = '';
+        if (filtered.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-secondary); padding:24px;">ยังไม่มีประวัติการออกใบกำกับภาษี (ระบบจะบันทึกให้อัตโนมัติเมื่อกด "บันทึกและพิมพ์")</td></tr>`;
+          return;
+        }
+
+        filtered.forEach(h => {
+          const itemSummary = (h.items || []).map(x => x.name || x.code).filter(Boolean).join(', ');
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="tabular"><strong>${escapeHtml(h.docNo)}</strong></td>
+            <td style="white-space:nowrap;">${escapeHtml(h.dateThai)}</td>
+            <td>${escapeHtml(h.custName || '-')}</td>
+            <td>${escapeHtml(itemSummary || '-')}</td>
+            <td style="text-align:right;" class="tabular"><strong>${formatMoney(h.grandTotal)}</strong></td>
+            <td style="text-align:right; white-space:nowrap;">
+              <button type="button" class="btn btn-sm" data-load-hist="${h.id}">เปิดดู/พิมพ์ซ้ำ</button>
+              <button type="button" class="btn btn-danger-ghost btn-sm" data-del-hist="${h.id}">ลบ</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      function exportHistoryCsv() {
+        if (history.length === 0) {
+          showToast('ยังไม่มีประวัติให้ส่งออก');
+          return;
+        }
+        const headers = ['เลขที่ใบกำกับ', 'วันที่', 'นามผู้ซื้อ', 'เลขที่บัตรประชาชน', 'ที่อยู่', 'ราคาขายสมาคม', 'รายการ', 'น้ำหนักรวม(กรัม)', 'หักราคารับซื้อคืน', 'ฐานภาษีVAT', 'ภาษีมูลค่าเพิ่ม7%', 'ราคารวมVAT'];
+        const rows = history.map(h => {
+          const itemSummary = (h.items || []).map(x => `${x.code ? x.code + ' ' : ''}${x.name}`).join(' / ');
+          return [
+            `${h.docPrefix || ''}${h.docNo}`,
+            h.dateThai,
+            h.custName,
+            `="${h.custId || ''}"`,
+            h.custAddr,
+            h.assocSell,
+            itemSummary,
+            h.totalWeight,
+            h.buybackTotal,
+            h.vatBase,
+            h.vatAmount,
+            h.grandTotal
+          ].map(val => `"${String(val ?? '').replace(/"/g, '""')}"`).join(',');
+        });
+
+        const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ประวัติใบกำกับภาษีทอง_${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('ส่งออกไฟล์ Excel (.csv) เรียบร้อยแล้ว');
+      }
+
+      /* =========================================
+         8. HELPERS
+         ========================================= */
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function getTodayIso() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function startNewInvoice() {
+        setDateToday();
+        document.getElementById('inCustPrefix').value = 'นาง';
+        document.getElementById('inCustName').value = '';
+        document.getElementById('inCustId').value = '';
+        document.getElementById('inAddrNo').value = '';
+        document.getElementById('inAddrMoo').value = '';
+        document.getElementById('inAddrTambon').value = '';
+        document.getElementById('inAddrAmphoe').value = '';
+        document.getElementById('inAddrProvince').value = '';
+        items = [{ code: '', name: '', weight: '', price: '' }];
+        renderItemEditors();
+        renderPreview();
+        document.getElementById('inCustName').focus();
+        const dateInfo = getSelectedDateInfo();
+        showToast(`ล้างฟอร์มพร้อมออกใบใหม่ (${dateInfo.docPrefix} ${dateInfo.docNo})`);
+      }
+
+      const ORIGINAL_TITLE = document.title;
+
+      window.addEventListener('beforeprint', () => {
+        document.title = '\u00A0';
+      });
+
+      window.addEventListener('afterprint', () => {
+        document.title = ORIGINAL_TITLE;
+      });
+
+      function handlePrint() {
+        saveCurrentToHistory();
+        document.title = '\u00A0';
+        window.print();
+        setTimeout(() => { document.title = ORIGINAL_TITLE; }, 500);
+      }
+
+      /* =========================================
+         9. EVENT LISTENERS
+         ========================================= */
+      // Top-level form inputs
+      ['inAssocSell', 'inCustName', 'inCustId', 'inAddrNo', 'inAddrMoo', 'inAddrTambon', 'inAddrAmphoe', 'inAddrProvince'].forEach(id => {
+        document.getElementById(id).addEventListener('input', (e) => {
+          if (id === 'inAddrMoo') {
+            e.target.value = e.target.value.replace(/\D/g, '');
+          }
+          renderPreview();
+        });
+      });
+
+      document.getElementById('inCustPrefix').addEventListener('change', renderPreview);
+
+      ['inDay', 'inMonth', 'inYearBE'].forEach(id => {
+        document.getElementById(id).addEventListener('change', () => {
+          clampDayForMonth();
+          renderPreview();
+        });
+      });
+
+      document.getElementById('btnSetToday').addEventListener('click', () => {
+        setDateToday();
+        renderPreview();
+      });
+
+      // Customer autocomplete
+      const custNameInput = document.getElementById('inCustName');
+      const custSuggestEl = document.getElementById('custSuggest');
+
+      function showCustomerSuggestions(query) {
+        const q = query.trim().toLowerCase();
+        if (!q || customers.length === 0) {
+          custSuggestEl.classList.remove('open');
+          return;
+        }
+        const matches = customers.filter(c =>
+          c.custName.toLowerCase().includes(q) || (c.custId && c.custId.includes(q))
+        ).slice(0, 6);
+
+        if (matches.length === 0) {
+          custSuggestEl.classList.remove('open');
+          return;
+        }
+
+        custSuggestEl.innerHTML = '';
+        matches.forEach(c => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'suggest-item';
+          btn.innerHTML = `<strong>${escapeHtml(c.custName)}</strong><span>บัตร: ${escapeHtml(c.custId || '-')} · ${escapeHtml(c.custAddr || '-')}</span>`;
+          btn.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            parseAndFillCustomer(c);
+            custSuggestEl.classList.remove('open');
+            renderPreview();
+          });
+          custSuggestEl.appendChild(btn);
+        });
+        custSuggestEl.classList.add('open');
+      }
+
+      custNameInput.addEventListener('input', (e) => showCustomerSuggestions(e.target.value));
+      custNameInput.addEventListener('blur', () => setTimeout(() => custSuggestEl.classList.remove('open'), 150));
+
+      // Items container delegation (Dropdown-only gold selection)
+      const itemsContainer = document.getElementById('itemsContainer');
+
+      itemsContainer.addEventListener('change', (e) => {
+        const target = e.target;
+        const idx = parseInt(target.dataset.idx, 10);
+        if (isNaN(idx) || target.dataset.field !== 'goldSelect' || !items[idx]) return;
+
+        const found = findGoldByCode(target.value);
+        if (found) {
+          items[idx].code = found.code;
+          items[idx].name = found.name;
+          items[idx].weight = found.weight;
+          const weightEl = document.getElementById(`itemWeight_${idx}`);
+          if (weightEl) weightEl.value = found.weight;
+          const priceEl = document.getElementById(`itemPrice_${idx}`);
+          if (priceEl) {
+            priceEl.focus();
+            priceEl.select();
+          }
+        } else {
+          items[idx].code = '';
+          items[idx].name = '';
+          items[idx].weight = '';
+          const weightEl = document.getElementById(`itemWeight_${idx}`);
+          if (weightEl) weightEl.value = '';
+        }
+        renderPreview();
+      });
+
+      itemsContainer.addEventListener('input', (e) => {
+        const target = e.target;
+        const idx = parseInt(target.dataset.idx, 10);
+        const field = target.dataset.field;
+        if (isNaN(idx) || !field || !items[idx]) return;
+
+        if (field === 'weight') {
+          items[idx].weight = target.value;
+        } else if (field === 'price') {
+          items[idx].price = target.value;
+        }
+
+        renderPreview();
+      });
+
+      itemsContainer.addEventListener('click', (e) => {
+        const removeBtn = e.target.closest('[data-remove]');
+        if (removeBtn) {
+          const idx = parseInt(removeBtn.dataset.remove, 10);
+          items.splice(idx, 1);
+          renderItemEditors();
+          renderPreview();
+        }
+      });
+
+      document.getElementById('btnAddRow').addEventListener('click', () => {
+        if (items.length >= 6) return;
+        items.push({ code: '', name: '', weight: '', price: '' });
+        renderItemEditors();
+        renderPreview();
+        const newIdx = items.length - 1;
+        const selEl = document.getElementById(`itemSelect_${newIdx}`);
+        if (selEl) selEl.focus();
+      });
+
+      document.getElementById('btnPrintTop').addEventListener('click', handlePrint);
+      document.getElementById('btnPrintBottom').addEventListener('click', handlePrint);
+      document.getElementById('btnNewInvoice').addEventListener('click', startNewInvoice);
+
+      // Dialog open/close helpers
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById(btn.dataset.close).close();
+        });
+      });
+
+      // Catalog Dialog
+      const dlgCatalog = document.getElementById('dlgCatalog');
+      document.getElementById('btnOpenCatalog').addEventListener('click', () => {
+        renderCatalogTable();
+        dlgCatalog.showModal();
+      });
+
+      document.getElementById('catalogFilters').addEventListener('click', (e) => {
+        const pill = e.target.closest('.pill');
+        if (!pill) return;
+        activeCatalogCategory = pill.dataset.cat;
+        document.querySelectorAll('#catalogFilters .pill').forEach(p => p.classList.toggle('active', p === pill));
+        renderCatalogTable();
+      });
+
+      document.getElementById('btnSaveCode').addEventListener('click', () => {
+        const code = document.getElementById('newCode').value.trim();
+        const name = document.getElementById('newName').value.trim();
+        const weight = parseFloat(document.getElementById('newWeight').value) || 0;
+        if (!code || !name) {
+          showToast('กรุณากรอกรหัสและชื่อรายการทอง');
+          return;
+        }
+        const existing = catalog.findIndex(g => g.code.toLowerCase() === code.toLowerCase());
+        const obj = { code, name, weight, category: inferCategory(name) };
+        if (existing >= 0) catalog[existing] = obj;
+        else catalog.unshift(obj);
+        saveJson(STORAGE_KEYS.catalog, catalog);
+        document.getElementById('newCode').value = '';
+        document.getElementById('newName').value = '';
+        document.getElementById('newWeight').value = '';
+        renderCatalogTable();
+        renderItemEditors();
+        showToast(`บันทึกรหัส ${code} → ${name} แล้ว`);
+      });
+
+      document.getElementById('catalogTableBody').addEventListener('click', (e) => {
+        const useBtn = e.target.closest('[data-use-code]');
+        if (useBtn) {
+          const g = catalog[parseInt(useBtn.dataset.useCode, 10)];
+          if (g) {
+            // Fill first empty row, or add new row, or replace row 0
+            let targetIdx = items.findIndex(x => !x.code && !x.name);
+            if (targetIdx === -1) {
+              if (items.length < 6) {
+                items.push({ code: '', name: '', weight: '', price: '' });
+                targetIdx = items.length - 1;
+              } else {
+                targetIdx = 0;
+              }
+            }
+            dlgCatalog.close();
+            selectGoldForRow(targetIdx, g);
+            showToast(`ใส่รายการ ${g.code} (${g.name}) ลงในบิลแล้ว`);
+          }
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-code]');
+        if (delBtn) {
+          const idx = parseInt(delBtn.dataset.delCode, 10);
+          catalog.splice(idx, 1);
+          saveJson(STORAGE_KEYS.catalog, catalog);
+          renderCatalogTable();
+          renderItemEditors();
+        }
+      });
+
+      document.getElementById('btnResetCatalog').addEventListener('click', () => {
+        catalog = DEFAULT_CATALOG.map(x => Object.assign({}, x));
+        saveJson(STORAGE_KEYS.catalog, catalog);
+        renderCatalogTable();
+        renderItemEditors();
+        showToast('คืนค่ารหัสทองมาตรฐานเริ่มต้นแล้ว');
+      });
+
+      // History Dialog
+      const dlgHistory = document.getElementById('dlgHistory');
+      document.getElementById('btnOpenHistory').addEventListener('click', () => {
+        renderHistoryTable('');
+        document.getElementById('historySearch').value = '';
+        dlgHistory.showModal();
+      });
+
+      document.getElementById('historySearch').addEventListener('input', (e) => {
+        renderHistoryTable(e.target.value);
+      });
+
+      document.getElementById('btnExportCsv').addEventListener('click', exportHistoryCsv);
+
+      document.getElementById('historyTableBody').addEventListener('click', (e) => {
+        const loadBtn = e.target.closest('[data-load-hist]');
+        if (loadBtn) {
+          const id = parseInt(loadBtn.dataset.loadHist, 10);
+          const rec = history.find(h => h.id === id);
+          if (rec) {
+            setDateFromIso(rec.dateIso);
+            document.getElementById('inAssocSell').value = rec.assocSell || 0;
+            parseAndFillCustomer(rec);
+            items = (rec.items && rec.items.length > 0) ? rec.items.map(x => Object.assign({}, x)) : [{ code: '', name: '', weight: '', price: '' }];
+            renderItemEditors();
+            renderPreview();
+            dlgHistory.close();
+            showToast(`โหลดใบกำกับเลขที่ ${rec.docNo} แล้ว`);
+          }
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-hist]');
+        if (delBtn) {
+          const id = parseInt(delBtn.dataset.delHist, 10);
+          history = history.filter(h => h.id !== id);
+          saveJson(STORAGE_KEYS.history, history);
+          updateHistoryCount();
+          renderHistoryTable(document.getElementById('historySearch').value);
+        }
+      });
+
+      // Settings Dialog
+      const dlgSettings = document.getElementById('dlgSettings');
+      document.getElementById('btnOpenSettings').addEventListener('click', () => {
+        document.getElementById('setShopName').value = settings.shopName;
+        document.getElementById('setShopAddr').value = settings.shopAddr;
+        document.getElementById('setShopPhone').value = settings.shopPhone;
+        document.getElementById('setShopTaxId').value = settings.shopTaxId;
+        dlgSettings.showModal();
+      });
+
+      document.getElementById('btnSaveSettings').addEventListener('click', () => {
+        settings.shopName = document.getElementById('setShopName').value.trim() || DEFAULT_SETTINGS.shopName;
+        settings.shopAddr = document.getElementById('setShopAddr').value.trim() || DEFAULT_SETTINGS.shopAddr;
+        settings.shopPhone = document.getElementById('setShopPhone').value.trim() || DEFAULT_SETTINGS.shopPhone;
+        settings.shopTaxId = document.getElementById('setShopTaxId').value.trim() || DEFAULT_SETTINGS.shopTaxId;
+        saveJson(STORAGE_KEYS.settings, settings);
+        renderPreview();
+        dlgSettings.close();
+        showToast('บันทึกข้อมูลร้านเรียบร้อยแล้ว');
+      });
+
+      /* =========================================
+         10. INITIALIZE
+         ========================================= */
+      function fitPaperToScreen() {
+        const stage = document.getElementById('paperStage');
+        const scaler = document.getElementById('paperScaler');
+        const paper = document.getElementById('invoicePaper');
+        if (!stage || !scaler || !paper) return;
+        const availW = stage.clientWidth - 8;
+        const paperW = paper.offsetWidth || 559;
+        const paperH = paper.offsetHeight || 794;
+        if (availW > 0 && availW < paperW) {
+          const scale = availW / paperW;
+          scaler.style.transform = `scale(${scale})`;
+          scaler.style.height = `${Math.ceil(paperH * scale)}px`;
+        } else {
+          scaler.style.transform = '';
+          scaler.style.height = '';
+        }
+      }
+
+      window.addEventListener('resize', fitPaperToScreen);
+
+      function init() {
+        initThaiDateDropdowns();
+        updateHistoryCount();
+        setDateToday();
+        const saved = loadJson(STORAGE_KEYS.lastState, null);
+        document.getElementById('inAssocSell').value = (saved && saved.assocSell) ? saved.assocSell : '58800';
+        items = [{ code: '', name: '', weight: '', price: '' }];
+        renderItemEditors();
+        renderPreview();
+        fitPaperToScreen();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

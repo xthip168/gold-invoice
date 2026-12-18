@@ -1,0 +1,17 @@
+{
+  "name": "ออกใบกำกับภาษีร้านทอง (A5)",
+  "short_name": "ใบกำกับทอง",
+  "description": "ระบบออกใบเสร็จรับเงิน / ใบกำกับภาษีอย่างย่อ (A5) ห้างทองโชคอำนวย",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#EDF0F4",
+  "theme_color": "#9A2B1F",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
